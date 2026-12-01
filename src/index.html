@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="fr" class="eps-boot">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1E4F8F">
+<title>Galaxie EPS SC</title>
+<style>
+<!--@include css/polices.css-->
+</style>
+<script>
+<!--@include js/excel.js-->
+</script>
+<script>
+<!--@include js/stockage.js-->
+</script>
+<style>
+<!--@include css/main.css-->
+</style>
+</head>
+<body>
+<div id="escRoot" hidden></div>
+<div id="muscRoot" hidden></div>
+<div id="acroRoot" hidden></div>
+<div id="home" class="home" hidden>
+  <div class="home-in">
+    <div class="home-top"><div class="home-brand"><span class="home-logo"><svg class="glogo" viewBox="-60 -60 120 120" aria-hidden="true"><defs><radialGradient id="glc" r="1"><stop offset="0" stop-color="#3B5BDB"/><stop offset="1" stop-color="#14213D"/></radialGradient></defs><circle r="58" fill="url(#glc)"/><g fill="#fff"><circle cx="-40" cy="-30" r="1.2"/><circle cx="35" cy="-42" r="1"/><circle cx="44" cy="30" r="1.3"/><circle cx="-30" cy="42" r="1"/><circle cx="-48" cy="8" r=".9"/><circle cx="20" cy="47" r=".9"/></g><g fill="none" stroke="#9ED8F3" stroke-width="1.6" opacity=".9"><ellipse rx="50" ry="17"/><ellipse rx="50" ry="17" transform="rotate(60)"/><ellipse rx="50" ry="17" transform="rotate(-60)"/></g><path id="go1" d="M50,0 A50,17 0 1,1 -50,0 A50,17 0 1,1 50,0" fill="none"/><g transform="rotate(60)"><path id="go2" d="M50,0 A50,17 0 1,1 -50,0 A50,17 0 1,1 50,0" fill="none"/><polygon points="0,-5 1.5,-1.5 5,0 1.5,1.5 0,5 -1.5,1.5 -5,0 -1.5,-1.5" fill="#FFE066"><animateMotion dur="3.4s" repeatCount="indefinite" rotate="auto"><mpath href="#go2"/></animateMotion></polygon></g><g transform="rotate(-60)"><path id="go3" d="M-50,0 A50,17 0 1,1 50,0 A50,17 0 1,1 -50,0" fill="none"/><circle r="4" fill="#F783AC"><animateMotion dur="4.6s" repeatCount="indefinite"><mpath href="#go3"/></animateMotion></circle></g><circle r="4.2" fill="#63E6BE"><animateMotion dur="2.8s" repeatCount="indefinite"><mpath href="#go1"/></animateMotion></circle><text y="8" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="900" font-style="italic" font-size="31" fill="#F2BE22" stroke="#14213D" stroke-width="1" paint-order="stroke">EPS</text></svg></span><div><h1>Galaxie EPS SC</h1><p>Badminton, escalade, musculation et acrosport : une classe, plusieurs activités <span class="appv">v130</span></p></div></div><div class="home-tools"><div class="home-foot"><button class="lockbtn out tile tp" id="homeProf"><span class="ti">⚙️</span><span class="tt">Enseignant</span></button><button class="lockbtn out tile" id="homeNew"><span class="ti">＋</span><span class="tt">Nouvelle classe</span></button><button class="lockbtn out tile" id="homeDemo"><span class="ti">🧪</span><span class="tt">Classe fictive</span></button><button class="lockbtn out tile" id="homeRestoreBtn" title="Ouvrir un fichier Galaxie EPS SC (.json)"><span class="ti">📂</span><span class="tt">Ouvrir</span></button><button class="lockbtn out tile" id="homeDirBtn" title="Enregistrer dans le fichier"><span class="ti">💾</span><span class="tt">Enregistrer</span></button><button class="lockbtn out tile" id="homeSnd"><span class="ti">🔊</span><span class="tt">Sons</span></button><button class="lockbtn out tile" id="homeTheme"><span class="ti">🌙</span><span class="tt">Mode sombre</span></button><button class="lockbtn out tile" id="homeHC"><span class="ti">🔅</span><span class="tt">Contraste</span></button><input type="file" id="homeFile" accept=".json,application/json" hidden></div></div></div>
+    <div class="home-cols"><div class="home-l hp">
+    <h2 class="home-h" data-n="1">Choisir la classe</h2>
+    <div class="home-classes" id="homeClasses"></div>
+    <div class="home-new" id="homeNewForm" hidden><input type="text" id="homeNewName" placeholder="Nom de la classe (ex. 4eB)" aria-label="Nom de la nouvelle classe"><button class="ha primary" id="homeNewOk" style="padding:8px 20px"><b style="font-size:20px">Créer</b></button></div>
+    
+    </div><div class="home-r"><div class="home-edit" id="homeEditBar" hidden>✋ <b>Mode organisation</b> : fais glisser les classes et les activités pour les ranger. <button class="lockbtn" id="homeSessMgr">📅 Gérer les séances</button> <button class="lockbtn" id="homeEditDone">✓ Terminer</button></div><div class="home-actions" id="homeActions"></div></div></div>
+  </div>
+</div>
+<header class="top">
+  <div class="top-in">
+    <div class="brand"><h1 id="tTitle">Badminton</h1><span class="classchip" id="tClass"></span><span class="sport" id="tSport"></span></div>
+    <div class="seance-chip"><span>Séance</span><b id="tSeance">1</b><button class="lockbtn eclose" id="btnCloseSeance" title="Clôturer la séance (code enseignant)">🏁 Clôturer la séance</button>
+      <button class="iconbtn ehome" id="btnHome" title="Accueil : changer de classe ou de séance" aria-label="Accueil"><span>🏠</span> Accueil</button>
+      <button class="lockbtn" id="btnLock">🔒 Enseignant</button>
+      <button class="lockbtn out" id="btnHeadRelock" hidden title="Verrouiller l’espace enseignant">Verrouiller</button>
+      <span class="lookbar"></span>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Sections">
+      <button role="tab" data-v="classement" aria-selected="true">Classement</button>
+      <button role="tab" data-v="medailles" aria-selected="false">Médailles</button>
+      <button role="tab" data-v="historique" aria-selected="false">Matchs joués</button>
+      <button role="tab" data-v="bilan" aria-selected="false">Bilan</button>
+      <button role="tab" data-v="reglement" aria-selected="false">Règlement</button>
+      <button role="tab" data-v="prof" aria-selected="false" class="prof" id="tabProf">⚙️ Espace enseignant</button>
+      <button role="tab" data-v="inviter" aria-selected="false">👥 Inviter une classe</button>
+    </nav>
+    <button id="btnFull" class="bfull" title="Classement en plein écran">⛶ Plein écran</button>
+  </div>
+</header>
+
+<main>
+  <!-- CLASSEMENT -->
+  <section class="view on" id="v-classement">
+    <div class="ticker" id="ticker" role="status" aria-live="polite"></div>
+    <div class="grid2">
+      <div>
+        <div class="board-head">
+          <div><h2>Classement</h2><div class="lead" style="margin:0" id="boardLead"></div></div>
+          <div class="board-tools">
+            <div class="chips" id="sexFilter" role="group" aria-label="Filtrer">
+              <button class="chip" data-s="" aria-pressed="true">Tous</button>
+              <button class="chip" data-s="F" aria-pressed="false">Filles</button>
+              <button class="chip" data-s="G" aria-pressed="false">Garçons</button>
+            </div>
+            <input type="search" id="boardSearch" placeholder="Chercher un nom…" aria-label="Chercher un nom">
+          </div>
+        </div>
+        <ol class="board" id="board"></ol>
+      </div>
+      <aside class="side">
+        <div class="panel"><h3>Médailles du jour</h3><ul class="mini-list" id="sideMedals"></ul></div>
+        <div class="panel"><h3>Progression de la séance</h3><ul class="mini-list" id="sideUp"></ul></div>
+        <div class="panel"><h3>En recul</h3><ul class="mini-list" id="sideDown"></ul></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- DÉFI -->
+  <section class="view" id="v-defi">
+    <h2>Saisir un match</h2>
+    <p class="lead">Choisissez les deux joueurs, entrez les points marqués (ou touchez « Vainqueur » si le score est inconnu), ajoutez un coach si besoin.</p>
+    <div class="panel" id="defiHost"></div>
+  </section>
+
+  <!-- FICHE -->
+  <section class="view" id="v-fiche">
+    <button class="btn alt back" data-act="back">← Retour au classement (tous les joueurs)</button>
+    <select id="selFiche" hidden aria-hidden="true" tabindex="-1"></select>
+    <div id="fiche"></div>
+    <button class="btn alt back" data-act="back" style="margin-top:14px">← Retour au classement</button>
+  </section>
+
+  <!-- INVITER -->
+  <section class="view inv-root" id="v-inviter">
+    <div class="board-head"><div><h2>👥 Inviter une classe</h2><div class="lead" style="margin:0">Pour une séance commune avec une autre classe : les invités jouent avec vous le temps de cette séance (code enseignant).</div></div></div>
+    <div id="invBox"></div>
+  </section>
+
+  <!-- BILAN -->
+  <section class="view" id="v-bilan">
+    <div class="board-head"><div><h2>Bilan</h2><div class="lead" style="margin:0" id="bilLead"></div></div><div><label class="f" for="bilScope">Période</label><select id="bilScope"></select></div></div>
+    <div class="panel"><div class="tw"><table class="t" id="bilTable"></table></div></div>
+  </section>
+
+  <!-- MÉDAILLES -->
+  <section class="view" id="v-medailles">
+    <div class="board-head">
+      <div><h2>Médailles</h2><p class="lead" style="margin:0">Récompenses calculées automatiquement à chaque résultat.</p></div>
+      <div class="chips" id="medalScope" role="group" aria-label="Période">
+        <button class="chip" data-m="seance" aria-pressed="true">Séance en cours</button>
+        <button class="chip" data-m="all" aria-pressed="false">Tout le cycle</button>
+      </div>
+    </div>
+    <div class="mx"><div class="medals" id="medals"></div><div class="mx-b"><h2>Badges</h2><div class="badges" id="badgesAll"></div></div></div>
+  </section>
+
+  <!-- HISTORIQUE -->
+  <section class="view" id="v-historique">
+    <div class="board-head">
+      <div><h2>Matchs joués</h2><p class="lead" style="margin:0" id="histLead"></p></div>
+      <div class="board-tools"><select id="histSeance" aria-label="Séance" style="width:auto"></select></div>
+    </div>
+    <div class="panel tw" id="hist"></div>
+  </section>
+
+  <!-- RÈGLEMENT -->
+  <section class="view" id="v-reglement">
+    <h2>Règlement</h2>
+    <div class="grid2">
+      <div class="panel" id="reglementText" style="white-space:pre-wrap;line-height:1.6"></div>
+      <div class="panel"><h3>Comment gagner des points</h3><div id="baremeRO"></div></div>
+    </div>
+  </section>
+
+  <!-- ESPACE ENSEIGNANT -->
+  <section class="view" id="v-prof">
+    <div class="prof-banner">🔓 Espace enseignant déverrouillé <button class="btn alt" id="btnRelock">Verrouiller</button></div>
+    <div class="subtabs" role="tablist">
+      <button data-s="eleves" aria-selected="true">Élèves</button>
+      <button data-s="matchs" aria-selected="false">Matchs : corriger / supprimer</button>
+      <button data-s="bareme" aria-selected="false">Points et barème</button>
+      <button data-s="seances" aria-selected="false">Séances</button>
+      <button data-s="reglages" aria-selected="false">Réglages</button>
+      <button data-s="sauvegarde" aria-selected="false">Sauvegarde et export</button>
+    </div>
+
+    <div class="sub on" id="s-eleves">
+      <div class="panel">
+        <div class="board-head" style="margin-bottom:6px">
+          <div><h3>Liste des élèves</h3><p class="lead" style="margin:0">L’ordre des points initiaux fixe le classement de départ (diagnostic). Pour changer directement le total d’un élève, modifie la case « ✏️ Total actuel ».</p></div>
+          <div class="row-actions" style="margin:0">
+            <button class="btn" id="btnImport">📥 Importer un fichier Excel</button>
+            <button class="btn alt" id="btnAddPlayer">+ Ajouter un élève</button>
+          </div>
+        </div>
+        <div class="form-grid" style="margin:10px 0">
+          <div><label class="f" for="initTop">Points du 1er</label><input type="number" id="initTop"></div>
+          <div><label class="f" for="initStep">Écart entre deux places</label><input type="number" id="initStep" min="0"></div>
+          <div style="display:flex;align-items:end"><button class="btn alt" id="btnReinit">Recalculer les points initiaux selon l’ordre</button></div>
+        </div>
+        <div class="tw"><table class="t edit" id="tblPlayers"></table></div>
+      </div>
+    </div>
+
+    <div class="sub" id="s-matchs">
+      <div class="panel">
+        <div class="board-head">
+          <div><h3>Corriger ou supprimer un match</h3><p class="lead" style="margin:0" id="pmLead"></p></div>
+          <div class="board-tools"><select id="pmSeance" aria-label="Séance" style="width:auto"></select><input type="search" id="pmSearch" placeholder="Chercher un élève…" aria-label="Chercher un élève"></div>
+        </div>
+        <p class="lead" style="font-size:14px">Après une correction, les points de ce match et des matchs suivants sont recalculés. Un point de restauration est créé avant chaque modification.</p>
+        <div class="tw" id="pmList"></div>
+      </div>
+    </div>
+
+    <div class="sub" id="s-bareme">
+      <div class="grid2">
+        <div class="panel">
+          <button class="btn" id="pmCfgBtn" style="float:right">⚙️ Boutons ＋/−</button><h3>Calcul des points</h3>
+          <p class="lead">Choisissez un modèle puis ajustez chaque critère. Les réglages s’appliquent aux prochains matchs ; le bouton du bas recalcule aussi les matchs déjà joués.</p>
+          <div class="chips" id="presets" role="group" aria-label="Modèles">
+            <button class="chip" data-preset="equitable">Équitable (recommandé)</button>
+            <button class="chip" data-preset="origine">Barème d’origine (fiche Excel)</button>
+          </div>
+          <div class="cfg"><label class="tog">Gain du vainqueur</label>
+            <div class="form-grid"><div><label class="f">Méthode<select data-p="mode"><option value="progressif">Progressif (formule)</option><option value="paliers">Par paliers (grille)</option></select></label></div></div>
+            <div id="pProg" class="form-grid">
+              <div><label class="f">Gain de base (écart 0)<input type="number" step="0.5" data-p="base"></label></div>
+              <div><label class="f">Bonus par place d’écart<input type="number" step="0.05" data-p="coef"></label></div>
+              <div><label class="f">Gain minimum<input type="number" data-p="min"></label></div>
+              <div><label class="f">Gain maximum<input type="number" data-p="max"></label></div>
+            </div>
+            <div id="pGrid" style="margin-top:10px">
+              <div class="tw"><table class="t edit" id="tblBareme"></table></div>
+              <div class="row-actions"><button class="btn alt" id="btnBarAdd">+ Ajouter une tranche</button><button class="btn alt" id="btnBarReset">Grille d’origine</button></div>
+            </div>
+            <p id="pModeHelp"></p>
+          </div>
+          <div class="cfg"><label class="tog">Perte du perdant</label>
+            <div class="form-grid"><div><label class="f">Le perdant perd (% du gain du vainqueur)<input type="number" min="0" max="200" step="5" data-p="lossPct"></label></div></div>
+            <p>100 % : ce que l’un gagne, l’autre le perd. 50 % : perdre coûte deux fois moins, on ose défier plus fort que soi.</p></div>
+          <div class="cfg" data-c="partOn"><label class="tog"><input type="checkbox" data-p="partOn"> Bonus de participation</label>
+            <div class="form-grid"><div><label class="f">Points par match joué<input type="number" min="0" data-p="partPts"></label></div><div><label class="f">Matchs bonifiés par séance (maximum)<input type="number" min="0" data-p="partMax"></label></div></div>
+            <p>Vainqueur ou perdant, chaque joueur reçoit ces points. Le plafond évite les matchs bâclés à la chaîne.</p></div>
+          <div class="cfg" data-c="closeOn"><label class="tog"><input type="checkbox" data-p="closeOn"> Défaite serrée (utilise le score)</label>
+            <div class="form-grid"><div><label class="f">Écart de score maximum<input type="number" min="0" data-p="closeGap"></label></div><div><label class="f">Perte réduite de<input type="number" min="0" data-p="closeBonus"></label></div></div>
+            <p>Récompense l’élève qui s’accroche et perd de peu. La perte ne peut pas devenir un gain.</p></div>
+          <div class="cfg" data-c="scoreOn"><label class="tog"><input type="checkbox" data-p="scoreOn"> Écart au score</label>
+            <div class="form-grid">
+              <div><label class="f">Tranche d’écart de score<input type="number" min="1" data-p="scoreStep"></label></div>
+              <div><label class="f">Bonus vainqueur par tranche<input type="number" min="0" data-p="scoreWinPts"></label></div>
+              <div><label class="f">Malus perdant par tranche<input type="number" min="0" data-p="scoreLosePts"></label></div>
+              <div><label class="f">Nombre de tranches maximum<input type="number" min="0" data-p="scoreMax"></label></div>
+            </div>
+            <p>Exemple avec une tranche de 5 : 15-9 (6 points d’écart) = 1 tranche, 15-4 (11 points) = 2 tranches. Ne s’applique pas aux victoires faciles plafonnées. Laissez le malus à 0 pour ne pas pénaliser les plus faibles.</p></div>
+          <div class="cfg" data-c="lowOn"><label class="tog"><input type="checkbox" data-p="lowOn"> Coup de pouce bas de tableau</label>
+            <div class="form-grid"><div><label class="f">Partie basse du classement (%)<input type="number" min="0" max="100" data-p="lowPct"></label></div><div><label class="f">Bonus par victoire<input type="number" min="0" data-p="lowBonus"></label></div></div>
+            <p>Un joueur classé dans cette partie basse gagne un bonus à chaque victoire.</p></div>
+          <div class="cfg" data-c="capOn"><label class="tog"><input type="checkbox" data-p="capOn"> Victoire facile plafonnée</label>
+            <div class="form-grid"><div><label class="f">Adversaire classé au moins … places derrière<input type="number" min="1" data-p="capGap"></label></div><div><label class="f">Gain maximum<input type="number" min="0" data-p="capMax"></label></div></div>
+            <p>Évite de collectionner les points en ne battant que des joueurs beaucoup plus faibles.</p></div>
+          <div class="cfg"><label class="tog">Matchs de placement (départ à égalité)</label>
+            <div class="form-grid">
+              <div><label class="f">Activer<select data-p="placeMode"><option value="auto">Automatique : si tous partent avec les mêmes points</option><option value="always">Toujours</option><option value="never">Jamais</option></select></label></div>
+              <div><label class="f">Matchs de placement par élève<input type="number" min="0" data-p="placeN"></label></div>
+              <div><label class="f">Points du vainqueur<input type="number" min="0" data-p="placeWin"></label></div>
+              <div><label class="f">Points perdus par le perdant<input type="number" min="0" data-p="placeLose"></label></div>
+            </div>
+            <p>Quand tout le monde part de zéro, le classement n’existe pas encore et l’écart de places ne veut rien dire. Pendant ses premiers matchs, un élève gagne donc un nombre fixe de points, sans tenir compte du classement. Les bonus de score, de défaite serrée, de participation et de coaching s’appliquent normalement.</p></div>
+          <div class="cfg" data-c="coachOn"><label class="tog"><input type="checkbox" data-p="coachOn"> Points de coaching</label>
+            <div class="form-grid"><div><label class="f">Coach du vainqueur<input type="number" min="0" data-p="coachWin"></label></div><div><label class="f">Coach du perdant<input type="number" min="0" data-p="coachLose"></label></div><div><label class="f">Coachings bonifiés par séance (maximum)<input type="number" min="0" data-p="coachMax"></label></div></div>
+            <p>Chaque joueur peut être accompagné d’un coach (un autre élève). Le coach gagne des points, moins qu’un joueur, et le plafond l’encourage aussi à jouer.</p></div>
+          <div class="cfg" data-c="badgePts"><b>🏅 Badges et rôles</b>
+            <div class="form-grid"><div><label class="f">Points par badge gagné<input type="number" min="0" data-p="badgePts"></label></div><div><label class="f">Badge Podium à partir du match n°<input type="number" min="0" data-p="podiumMin"></label></div>
+              <div><label class="f">🧾 Table de marque<input type="number" min="0" data-p="roleTable"></label></div><div><label class="f">🏁 Arbitrage<input type="number" min="0" data-p="roleRef"></label></div><div><label class="f">📊 Observateur<input type="number" min="0" data-p="roleObs"></label></div><div><label class="f">🧹 Aide matériel<input type="number" min="0" data-p="roleHelp"></label></div></div>
+            <p>Chaque badge (et chaque palier bronze, argent, or) ajoute ces points au classement : même les élèves en bas du classement remontent en collectionnant les badges. Les rôles permettent aux élèves dispensés de marquer des points.</p></div>
+          <div class="row-actions"><button class="btn" id="btnBarRecalc">Recalculer tous les matchs déjà joués</button></div>
+        </div>
+        <div class="panel">
+          <h3>Simulateur</h3>
+          <div class="form-grid">
+            <div><label class="f" for="simW">Place du vainqueur</label><input type="number" id="simW" value="15" min="1"></div>
+            <div><label class="f" for="simL">Place du perdant</label><input type="number" id="simL" value="12" min="1"></div>
+            <div><label class="f" for="simSW">Score vainqueur</label><input type="number" id="simSW" value="15" min="0"></div>
+            <div><label class="f" for="simSL">Score perdant</label><input type="number" id="simSL" value="13" min="0"></div>
+            <div><label class="f" for="simN">Nombre de joueurs</label><input type="number" id="simN" value="24" min="2"></div>
+          </div>
+          <div class="preview" id="simOut"></div>
+          <h3 style="margin-top:18px">Gain du vainqueur selon l’écart</h3>
+          <div class="bareme-bars" id="barBars" aria-hidden="true"></div>
+          <div class="bareme-axis" id="barAxis" aria-hidden="true"></div>
+          <p class="lead" style="font-size:13px;margin-top:6px">Écart = place du vainqueur − place du perdant (hors bonus).</p>
+        </div>
+      </div>
+    </div>
+    <div class="sub" id="s-seances">
+      <div class="panel">
+        <h3>Séances</h3>
+        <p class="lead">Une nouvelle séance remet à zéro les médailles du jour et la progression de la séance. Le classement continue.</p>
+        <button class="btn" id="btnNewSeance">Démarrer une nouvelle séance</button>
+        <div class="tw" style="margin-top:14px"><table class="t" id="tblSeances"></table></div>
+      </div>
+    </div>
+
+    <div class="sub" id="s-reglages">
+      <div class="panel">
+        <div class="form-grid">
+          <div><label class="f" for="setClass">Nom de la classe</label><input type="text" id="setClass"></div>
+          <div><label class="f" for="setTitle">Nom du tournoi</label><input type="text" id="setTitle"></div>
+          <div><label class="f" for="setSport">Activité</label><select id="setSport"><option>Badminton</option><option>Tennis de table</option><option>Tennis</option><option>Squash</option><option>Autre</option></select></div>
+          <div><label class="f" for="setObjM">🎯 Objectif par séance : matchs joués</label><input type="number" id="setObjM" min="0" max="30"></div>
+          <div><label class="f" for="setObjC">🎯 Objectif par séance : coachings</label><input type="number" id="setObjC" min="0" max="30"></div>
+          <div style="grid-column:1/-1"><label class="f">🎯 Bonus de points quand l’objectif de séance est rempli, selon la place au classement au début de la séance</label><div class="objq"><label>1er quart (25 % les mieux classés)<input type="number" min="0" max="50" data-objq="0"></label><label>2e quart<input type="number" min="0" max="50" data-objq="1"></label><label>3e quart<input type="number" min="0" max="50" data-objq="2"></label><label>Dernier quart (25 % les moins bien classés)<input type="number" min="0" max="50" data-objq="3"></label></div></div>
+          <div><label class="f" for="setGap">Écart de places sans refus possible</label><input type="number" id="setGap" min="0"></div>
+          <div><label class="f" for="setOne">Un seul défi contre le même adversaire par séance</label><select id="setOne"><option value="1">Oui, interdit</option><option value="0">Non, autorisé</option></select></div>
+          <div><label class="f" for="setTheme">Affichage</label><select id="setTheme"><option value="">Selon l’appareil</option><option value="light">Clair</option><option value="dark">Sombre</option></select></div>
+        </div>
+        <div style="margin-top:14px"><label class="f" for="setRules">Règlement affiché aux élèves</label><textarea id="setRules"></textarea></div>
+        <div class="row-actions"><button class="btn alt" id="btnRulesDefault">Remettre le règlement type de l’activité</button></div>
+        <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+        <h3>Code enseignant</h3>
+        <div class="form-grid"><div><label class="f" for="setPin">Nouveau code</label><input type="password" id="setPin" autocomplete="new-password"></div>
+        <div style="display:flex;align-items:end"><button class="btn alt" id="btnPin">Changer le code</button></div></div>
+      </div>
+    </div>
+
+    <div class="sub" id="s-sauvegarde">
+      <div class="panel" style="margin-bottom:14px"><h3>Enregistrement</h3><div id="saveCfg"></div></div>
+      <div class="panel">
+        <h3>Sauvegarder et partager</h3>
+        <p class="lead">Les données restent dans ce navigateur. Exportez une sauvegarde pour changer d’appareil ou garder une archive du cycle.</p>
+        <div class="row-actions">
+          <button class="btn" id="btnExportXlsx">📊 Exporter le classement et les matchs (Excel)</button>
+          <button class="btn alt" id="btnExportJson">💾 Sauvegarder cette classe</button>
+          <button class="btn alt" id="btnExportAll">🗂️ Sauvegarder toutes les classes</button>
+          <label class="btn alt" style="cursor:pointer">📂 Restaurer une sauvegarde<input type="file" id="fileJson" accept=".json,application/json" hidden></label>
+        </div>
+        <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+        <h3>Remise à zéro</h3>
+        <div class="row-actions">
+          <button class="btn alt" id="btnDemo">Charger une classe de démonstration</button>
+          <button class="btn warn" id="btnResetMatches">Effacer tous les matchs (garder les élèves)</button>
+          <button class="btn warn" id="btnResetAll">Tout effacer dans cette classe</button>
+          <button class="btn warn" id="btnDelClass">Supprimer cette classe</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer><span id="footInfo"></span><span id="saveInfo"></span><button id="footLock">Espace enseignant</button></footer>
+
+<!-- Dialogue import -->
+<dialog id="dlgImport" aria-labelledby="impTitle">
+  <div class="dlg-h"><h3 id="impTitle" style="margin:0">Importer des élèves depuis Excel</h3><button class="btn alt" data-close>Fermer</button></div>
+  <div class="dlg-b">
+    <div class="form-grid">
+      <div><label class="f" for="impFile">Fichier (.xlsx, .xls, .ods, .csv)</label><input type="file" id="impFile" accept=".xlsx,.xls,.ods,.csv,.txt"></div>
+      <div id="impSheetWrap" hidden><label class="f" for="impSheet">Feuille</label><select id="impSheet"></select></div>
+      <div><label class="f" for="impStart">Les données commencent à la ligne</label><input type="number" id="impStart" value="2" min="1"></div>
+    </div>
+    <div id="impPreview" style="margin-top:14px"></div>
+    <div id="impMap"></div>
+    <div class="form-grid" id="impOpts" hidden>
+      <div><label class="f" for="impMode">Où importer ?</label><select id="impMode"><option value="replace">Classe actuelle : remplacer les élèves</option><option value="add">Classe actuelle : ajouter les élèves</option><option value="split">Créer une classe par valeur de la colonne « Classe »</option></select></div>
+      <div><label class="f" for="impInit">Classement de départ</label><select id="impInit">
+        <option value="equal" selected>Tous à égalité (50 points chacun)</option>
+        <option value="order">Selon l’ordre des lignes du fichier</option>
+        <option value="rank">Selon la colonne « Rang »</option>
+        <option value="points">Selon la colonne « Points »</option></select></div>
+    </div>
+  </div>
+  <div class="dlg-f"><span id="impCount" style="margin-right:auto;align-self:center;color:var(--muted)"></span><button class="btn" id="btnDoImport" disabled>Importer</button></div>
+</dialog>
+
+<!-- Dialogue code -->
+<dialog id="dlgPin" aria-labelledby="pinTitle" style="max-width:420px">
+  <div class="dlg-h"><h3 id="pinTitle" style="margin:0">Espace enseignant</h3><button class="btn alt" data-close>Fermer</button></div>
+  <div class="dlg-b"><p id="pinMsg" class="lead"></p><input type="password" id="pinInput" inputmode="numeric" autocomplete="off" aria-label="Code"><p id="pinErr" style="color:var(--down);min-height:1.4em;margin:6px 0 0"></p></div>
+  <div class="dlg-f"><button class="btn" id="btnPinOk">Valider</button></div>
+</dialog>
+
+<!-- Dialogue générique -->
+<dialog id="dlgInfo" aria-labelledby="infoTitle">
+  <div class="dlg-h"><h3 id="infoTitle" style="margin:0"></h3><button class="btn alt" data-close>Fermer</button></div>
+  <div class="dlg-b" id="infoBody"></div>
+</dialog>
+
+<!-- Dialogue ajout de match depuis la fiche -->
+<dialog id="dlgMatch" aria-labelledby="mTitle">
+  <div class="dlg-h"><h3 id="mTitle" style="margin:0">Ajouter un match</h3><div class="winpts"><label for="qWinPts">Match en</label><select id="qWinPts"><option>5</option><option>7</option><option>11</option><option>15</option><option>21</option><option>25</option></select><span>points</span></div><button class="btn alt" data-close>Fermer</button></div>
+  <div class="dlg-b" id="dlgMatchBody">
+   <div id="duelBox">
+    <div class="duel">
+      <div class="side-card" id="cardMe">
+        <h3>Joueur<span class="tag tag-w">Vainqueur</span><span class="tag tag-l">Perdant</span></h3>
+        <div class="fixedname" id="mMeName">Joueur</div>
+        <select id="qMeSel" aria-label="Joueur" hidden></select>
+        <div class="who" id="mMeInfo"></div>
+        <label class="f" for="qMe">Points marqués</label><div class="pad" data-pad="qMe" role="group" aria-label="Score rapide"></div><input type="number" id="qMe" class="bigscore" min="0" inputmode="numeric">
+        <label class="f" for="qCmSearch">Coach (facultatif)</label><div class="oppsearch"><input type="search" id="qCmSearch" placeholder="Coach : début du nom…" autocomplete="off" spellcheck="false"><button type="button" class="oppall" id="qCmAll" title="Voir toute la liste des élèves" aria-label="Voir toute la liste des élèves">▾</button><select id="qCm" hidden aria-hidden="true" tabindex="-1"></select><div class="opplist up" id="qCmList" role="listbox"></div></div>
+        <button class="chip vbtn" data-qwin="me" aria-pressed="false">🏆 Vainqueur</button>
+      </div>
+      <div class="vs">VS</div>
+      <div class="side-card" id="cardOp">
+        <h3>Adversaire<span class="tag tag-w">Vainqueur</span><span class="tag tag-l">Perdant</span></h3>
+        <div class="oppsearch"><input type="search" id="qOppSearch" placeholder="Début du prénom ou du nom…" autocomplete="off" spellcheck="false" aria-label="Chercher l’adversaire"><button type="button" class="oppall" id="qOppAll" title="Voir toute la liste des élèves" aria-label="Voir toute la liste des élèves">▾</button><select id="qOpp" hidden aria-hidden="true" tabindex="-1"></select><div class="opplist" id="qOppList" role="listbox"></div></div>
+        <div class="who" id="mOpInfo"></div>
+        <label class="f" for="qOp">Points marqués</label><div class="pad" data-pad="qOp" role="group" aria-label="Score rapide"></div><input type="number" id="qOp" class="bigscore" min="0" inputmode="numeric">
+        <label class="f" for="qCoSearch">Coach (facultatif)</label><div class="oppsearch"><input type="search" id="qCoSearch" placeholder="Coach : début du nom…" autocomplete="off" spellcheck="false"><button type="button" class="oppall" id="qCoAll" title="Voir toute la liste des élèves" aria-label="Voir toute la liste des élèves">▾</button><select id="qCo" hidden aria-hidden="true" tabindex="-1"></select><div class="opplist up" id="qCoList" role="listbox"></div></div>
+        <button class="chip vbtn" data-qwin="opp" aria-pressed="false">🏆 Vainqueur</button>
+      </div>
+    </div>
+    <div class="foot"><div class="preview" id="qPrev"></div><button class="btn big" id="qOk" disabled>Valider le match</button></div>
+   </div>
+  </div>
+</dialog>
+
+<!-- Message d’erreur -->
+<dialog id="dlgAlert" aria-labelledby="alertTitle" style="max-width:460px">
+  <div class="dlg-h"><h3 id="alertTitle" style="margin:0">⚠️ Incohérence</h3></div>
+  <div class="dlg-b"><p id="alertMsg" style="margin:0;font-size:17px;line-height:1.5"></p></div>
+  <div class="dlg-f"><button class="btn" id="alertOk">J’ai compris</button></div>
+</dialog>
+
+<!-- Dialogue modification d’une classe (depuis l’accueil) -->
+<dialog id="dlgClass" aria-labelledby="clsTitle">
+  <div class="dlg-h"><h3 id="clsTitle" style="margin:0">Modifier la classe</h3><button class="btn alt" data-close>Fermer</button></div>
+  <div class="dlg-b">
+    <div class="form-grid"><div><label class="f" for="clsName">Nom de la classe</label><input type="text" id="clsName"></div></div>
+    <label class="f" style="margin-top:10px;display:block">Emoji de la classe (pour la repérer d’un coup d’œil)</label><div class="emo-pick" id="clsEmo" role="radiogroup" aria-label="Emoji de la classe"></div>
+    <h3 style="margin:14px 0 4px" id="clsCount">Élèves</h3>
+    <div class="cls-add"><input type="text" id="clsNom" placeholder="NOM" aria-label="Nom du nouvel élève"><input type="text" id="clsPrenom" placeholder="Prénom" aria-label="Prénom du nouvel élève"><select id="clsSexe" aria-label="Sexe"><option value="">Sexe</option><option>F</option><option>G</option></select><button class="btn" id="clsAddBtn">＋ Ajouter</button></div>
+    <div class="tw cls-list"><table class="t edit" id="clsTable"></table></div>
+    <div id="clsExtra"></div>
+  </div>
+  <div class="dlg-f"><button class="btn alt" id="clsImport">📥 Importer depuis Excel</button><button class="btn alt" id="clsClean" style="margin-right:auto" title="Supprime les lignes d’en-tête, sépare NOM / Prénom et retire les doublons">🧹 Nettoyer la classe</button><button class="btn alt" id="clsMore">⚙️ Plus d’options</button><button class="btn" id="clsDone">Terminé</button></div>
+</dialog>
+
+<!-- Dialogue correction de match -->
+<dialog id="dlgEdit" aria-labelledby="editTitle">
+  <div class="dlg-h"><h3 id="editTitle" style="margin:0">Corriger un match</h3><button class="btn alt" data-close>Fermer</button></div>
+  <div class="dlg-b">
+    <div class="form-grid">
+      <div><label class="f" for="eW">Vainqueur</label><select id="eW"></select></div>
+      <div><label class="f" for="eL">Perdant</label><select id="eL"></select></div>
+      <div><label class="f" for="eSW">Score du vainqueur</label><input type="number" id="eSW" min="0" inputmode="numeric"></div>
+      <div><label class="f" for="eSL">Score du perdant</label><input type="number" id="eSL" min="0" inputmode="numeric"></div>
+      <div><label class="f" for="eCW">Coach du vainqueur</label><select id="eCW"></select></div>
+      <div><label class="f" for="eCL">Coach du perdant</label><select id="eCL"></select></div>
+    </div>
+    <button class="btn alt swap" id="eSwap">⇄ Inverser vainqueur et perdant</button>
+    <div class="preview" id="ePrev"></div>
+  </div>
+  <div class="dlg-f"><button class="btn warn" id="eDel" style="margin-right:auto">Supprimer ce match</button><button class="btn" id="eSave">Enregistrer la correction</button></div>
+</dialog>
+
+<dialog id="dlgPen" aria-labelledby="penTitle" style="max-width:480px">
+  <div class="dlg-h"><h3 id="penTitle" style="margin:0">＋/− Points</h3><button class="btn alt" data-close>Fermer</button></div>
+  <div class="dlg-b"><p style="margin-top:0"><b id="penWho"></b> : ajouter des points (bonus) ou en retirer.</p>
+    <h4 class="pen-h">➕ Ajouter des points</h4><div id="penBonus"></div>
+    <h4 class="pen-h">➖ Retirer des points</h4><label class="f">Raison</label><div class="chips" id="penReasons"><button class="chip" aria-pressed="false">Manque de fair-play</button><button class="chip" aria-pressed="false">Tentative de triche</button><button class="chip" aria-pressed="false">Triche</button><button class="chip" aria-pressed="false">Énervement excessif</button><button class="chip" aria-pressed="false">Contestation ou insulte</button><button class="chip" aria-pressed="false">Matériel maltraité (raquette jetée…)</button></div>
+    <input type="text" id="penOther" placeholder="Autre raison (facultatif)" style="width:100%;margin-top:8px">
+    <label class="f" for="penPts" style="margin-top:10px">Points retirés</label><select id="penPts"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select></div>
+  <ul class="mini-list pen-ev" id="penEv"></ul><div class="dlg-f"><button class="btn warn" id="penOk">➖ Retirer les points</button></div>
+</dialog>
+<dialog id="dlgSave" aria-labelledby="saveWarnTitle" style="max-width:600px">
+  <div class="dlg-h"><h3 id="saveWarnTitle" style="margin:0">📄 Avec quel fichier travailler ?</h3><button class="btn alt" data-close>Plus tard</button></div>
+  <div class="dlg-b"><p id="saveWarnTxt" style="margin-top:0">Comme dans un traitement de texte, vos classes sont enregistrées dans <b>un fichier</b> de votre ordinateur (ex. « Galaxie EPS SC.json »). Une fois le fichier ouvert, chaque modification y est enregistrée automatiquement.</p>
+    <div class="doc-ch" id="saveWarnBtns"></div>
+    <p style="color:var(--muted);font-size:13px;margin-bottom:0">Sans fichier, les modifications restent seulement dans ce navigateur. Le logiciel n’écrit jamais dans un fichier que vous n’avez pas choisi.</p></div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script type="text/x-eps">
+<!--@include js/badminton/01-donnees.js-->
+<!--@include js/badminton/02-outils-calculs.js-->
+<!--@include js/badminton/03-rendu.js-->
+<!--@include js/badminton/04-enseignant-import.js-->
+<!--@include js/badminton/05-fichiers-sauvegarde.js-->
+<!--@include js/badminton/05b-import-sauvegardes.js-->
+<!--@include js/badminton/06-accueil-evenements.js-->
+<!--@include js/badminton/07-eps-seances.js-->
+<!--@include js/badminton/08-tablettes-apparence.js-->
+</script>
+<script type="text/x-eps">
+<!--@include js/escalade.js-->
+</script>
+<script type="text/x-eps">
+<!--@include js/musculation.js-->
+<!--@include js/acrosport.js-->
+<!--@include js/accessibilite.js-->
+<!--@include js/annuler.js-->
+<!--@include js/demarrage.js-->
+</script>
+<script>
+<!--@include js/lancement.js-->
+</script>
+</body>
+</html>
