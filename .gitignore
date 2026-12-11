@@ -1,0 +1,10 @@
+.claude/
+*.zip
+Galaxie_EPS_SC_v*.html
+Thumbs.db
+desktop.ini
+# Sauvegardes et exports élèves
+*.xlsx
+*.xls
+*.csv
+*.json
