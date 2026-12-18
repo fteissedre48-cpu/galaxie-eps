@@ -47,6 +47,16 @@ function setTotal(pid, val){
   if(!ev.pts) S.events = S.events.filter(e => e !== ev);
   save(); renderAll(); toast(`${fullName(p)} : ${old} → ${r2(compute().pts[pid])} points`);
 }
+/* remise à niveau de toute la classe en cours de cycle : une correction « reset » par élève, visible dans sa fiche */
+function resetAll(val){
+  const v = parseFloat(String(val).replace(",", ".")), L = activePlayers(); if(!Number.isFinite(v) || !L.length){ toast("Indique un nombre de points"); return; }
+  if(!confirm(`Remettre les ${L.length} élèves actifs à ${v} point${Math.abs(v) > 1 ? "s" : ""} ?\n\nLes matchs, badges et historiques sont conservés : seuls les totaux repartent de ${v}. Le classement redevient égal pour tous.`)) return;
+  const r2 = x => Math.round(x * 100) / 100, ts = Date.now(), E = {}; S.events = S.events || [];
+  L.forEach(p => { E[p.id] = {id:uid(), ts, seance:S.seance, pid:p.id, pts:0, kind:"reset", reason:`Points remis à ${v} par l’enseignant`}; S.events.push(E[p.id]); });
+  for(let k = 0; k < 6; k++){ const C = compute(); let d = false; L.forEach(p => { const x = r2(v - C.pts[p.id]); if(x){ E[p.id].pts = r2(E[p.id].pts + x); d = true; } }); const b = syncBadges(compute(), null); if(!d && !b) break; }
+  S.events = S.events.filter(e => e.kind !== "reset" || e.ts !== ts || e.pts);
+  save(); renderAll(); toast(`🔄 Tous les élèves actifs repartent de ${v} point${Math.abs(v) > 1 ? "s" : ""}`);
+}
 function renderProfMatches(){
   const sel = $("#pmSeance"); if(!sel) return;
   const v = sel.value || "all";

@@ -48,7 +48,7 @@ function defaultConfig(){return {
   criteria:["Technique de grimpe / fluidité","Communication assureur–grimpeur"],
   permitStart:5, permitCap:5,
   reasons:["Mou dans la corde","Ne regarde pas le grimpeur","Main freineuse lâche la corde","Vérifications non faites (nœud, baudrier, mousqueton)","Mauvaise position au pied du mur","Descente trop rapide"],
-  pin:"", medal:{climbs:3,belays:3}, wallV:2, noteV:2, critMax:4, assStep:1, leadBonus:30
+  pin:"", medal:{climbs:3,belays:3}, wallV:2, noteV:2, critMax:4, assStep:1, leadBonus:80, magBonus:20, bonusV:2
 }}
 
 /* ---------- utilitaires ---------- */
@@ -70,7 +70,7 @@ const LS_KEY="escalade_by_claude_v1";
 let S={config:defaultConfig(),classes:{},sessions:{},walls:{}};
 let DB=null,UID=null,persist="local";
 const dirty=new Set();let flushT=null;
-function mergeConfig(c){const d=defaultConfig();const hadV=c&&c.wallV;const hadN=c&&c.noteV;c=Object.assign(d,c||{});if(!hadN)c.noteV=1;c.weights=Object.assign(defaultConfig().weights,c.weights||{});if(!Array.isArray(c.routes)||!c.routes.length)c.routes=defaultConfig().routes;c.laneHeights=c.laneHeights||{};c.medal=Object.assign({climbs:3,belays:3},c.medal||{});
+function mergeConfig(c){const d=defaultConfig();const hadV=c&&c.wallV;const hadN=c&&c.noteV;const hadB=c&&c.bonusV;c=Object.assign(d,c||{});if(!hadN)c.noteV=1;if(!hadB){if(c.leadBonus===30)c.leadBonus=80;if(c.magBonus===15)c.magBonus=20;c.bonusV=2}c.weights=Object.assign(defaultConfig().weights,c.weights||{});if(!Array.isArray(c.routes)||!c.routes.length)c.routes=defaultConfig().routes;c.laneHeights=c.laneHeights||{};c.medal=Object.assign({climbs:3,belays:3},c.medal||{});
   if(c.noteV!==2){c.noteV=2;c.weights={perf:6,ass:6};c.critMax=4;c.assStep=1;c.criteria=["Technique de grimpe / fluidité","Communication assureur–grimpeur"];c._critMig=true}
   const r1=c.routes.find(r=>r.id==="1-orange");if(r1&&r1.color==="orange")r1.color="jaunebleu";
   const r6=c.routes.find(r=>r.id==="6-vert");if(r6&&/vérifier/.test(r6.name||"")){r6.name="I believe I can";r6.grade="6C"}
@@ -213,7 +213,7 @@ function xpData(cid,stId,upto){
   const st={att:0,attSess:0,maxIdx:-1,bestPct:0,tried:new Set(),best:{}};let xp=0,records=0,defisDone=0;let last=null,lastXp=0;
   ss.forEach((s,si)=>{const x0=xp;const defis=defisFor(st,s,stId);
     const mine=s.climbs.filter(k=>k.st===stId).sort((a,b)=>a.ts-b.ts);
-    mine.forEach(k=>{const r=rt[k.route];xp+=1;if(k.top)xp+=k.mode==="tete"?3:2;if(!st.tried.has(k.route)){xp+=2;st.tried.add(k.route)}
+    mine.forEach(k=>{const r=rt[k.route];xp+=1;if(k.top)xp+=k.mode==="tete"?3:k.mode==="magique"?2.5:2;if(!st.tried.has(k.route)){xp+=2;st.tried.add(k.route)}
       const gi=r?gIdx(r.grade):-1;if(k.top&&gi>st.maxIdx){xp+=5;records++;st.maxIdx=gi}
       const pb=st.best[k.route]||0;const pc=k.top?1:k.pct;if(!k.top&&pb>0&&pc>=pb+.1){xp+=2;records++}if(pc>pb)st.best[k.route]=pc;if(pc>st.bestPct&&!k.top)st.bestPct=Math.max(st.bestPct,pc)});
     xp+=2*s.climbs.filter(k=>k.ass===stId).length;
@@ -230,7 +230,7 @@ function defisStrip(stId){
 }
 function classGoalHtml(s){if(!s)return"";const c=cls();const rt=RT();const per=S.config.classGoalPer||12;const pres=Math.max(1,(s.present||[]).length);const goal=Math.max(30,Math.round(pres*per/10)*10);
   let m=0;s.climbs.forEach(k=>m+=climbM(k,rt));const pct=Math.min(1,m/goal);
-  return `<div class="cgoal ${pct>=1?"won":""}"><span>${pct>=1?"🏆":"🎯"} Défi de la classe</span><div class="cbar"><i style="width:${Math.round(pct*100)}%"></i></div><b>${fmtN(m,0)} / ${goal} m${pct>=1?" · réussi !":""}</b></div>`}
+  return `<div class="cgoal ${pct>=1?"won":""}"><span>${pct>=1?"🏆":"🎯"} Défi du jour de la classe</span><div class="cbar"><i style="width:${Math.round(pct*100)}%"></i></div><b>${fmtN(m,0)} / ${goal} m${pct>=1?" · réussi !":""}</b></div>`}
 
 function medalsHtml(stId,s,upto,crown){const n=medalCount(UI.classId,stId,upto);const today=s&&medalDay(s,stId);let h=lvlChip(stId,upto);
   if(crown===stId)h+=`<span class="mtag crownt" title="Meilleur grimpeur de la séance">${CROWN_SVG}</span>`;
@@ -247,7 +247,7 @@ function cart(r,size){if(!r)return `<span class="cart" style="background:#ccc">?
   return `<span class="cart${big?" big":""}${rb||bi?" rb":""}" style="background:${bg};color:${fg}${ring?`;border-color:${ring};box-shadow:0 0 0 2px ${ring} inset`:""}" title="${esc(colLabel(r)+(r.name?" · "+r.name:""))}">${esc(r.lane)}</span>`}
 function rbDisc(rad){const n=RB_STOPS.length;let h="";for(let i=0;i<n;i++){const a0=i/n*2*Math.PI-Math.PI/2,a1=(i+1)/n*2*Math.PI-Math.PI/2;h+=`<path d="M0 0L${(rad*Math.cos(a0)).toFixed(2)} ${(rad*Math.sin(a0)).toFixed(2)}A${rad} ${rad} 0 0 1 ${(rad*Math.cos(a1)).toFixed(2)} ${(rad*Math.sin(a1)).toFixed(2)}z" fill="${RB_STOPS[i]}"/>`}return h}
 function routeLabel(r){if(!r)return"Voie supprimée";return `${colLabel(r)}${r.name?" · "+r.name:""}`}
-function leadF(m){return m==="tete"?1+(S.config.leadBonus??30)/100:1}
+function leadF(m){return m==="tete"?1+(S.config.leadBonus??80)/100:m==="magique"?1+Math.min(S.config.magBonus??20,Math.max(0,(S.config.leadBonus??80)-1))/100:1}
 function climbScore(c,rt){const r=rt[c.route];if(!r)return 0;const p=gPts(r.grade);return Math.round((c.top?p:p*c.pct*.5)*leadF(c.mode))}
 function climbM(c,rt){const r=rt[c.route];if(!r)return 0;return laneHW(r._w,r.lane)*(c.top?1:c.pct)}
 const OBJ_C=new Map();
@@ -342,6 +342,8 @@ function badgeData(c,stId,upto){
   const x={st,maxTopsDay,maxTriesDay,prog:progression(ss,stId),lanes:topLanes.size,full,belays,permitOk:permit(c.id,stId,upto).validated,attended,nSess:ss.length};
   return BADGES.map(b=>({...b,ok:!!b.t(x)}));
 }
+function badgePop(){const c=cls();const id=UI.st;if(!id||!c||!window.EPS_BPOP){window.EPS_BPOP&&EPS_BPOP(SR,null);return}const row=SR.querySelector(`.mrow[data-id="${id}"],.k-name[data-id="${id}"]`);if(!row){EPS_BPOP(SR,null);return}
+  const L=badgeData(c,id,curIdx());EPS_BPOP(SR,row,stName(stById(id)),L.map(b=>({ico:b.icon,t:b.n,d:b.d,got:b.ok})))}
 function badgesInline(stId,upto){const c=cls();if(!c)return"";return badgeData(c,stId,upto).filter(b=>b.ok).map(b=>`<span class="bdgw" title="${esc(b.n+" : "+b.d)}">${b.icon}</span>`).join("")}
 /* ---------- rendu général ---------- */
 function brandSvg(){return `<svg viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#13233F"/><path d="M11 6h8a5 5 0 0 1 5 5v8a6 6 0 0 1-6 6h-6a6 6 0 0 1-6-6v-8a5 5 0 0 1 5-5z" fill="none" stroke="#F2B705" stroke-width="2.6"/><path d="M19 10v10" stroke="#F2B705" stroke-width="2"/></svg>`}
@@ -367,7 +369,7 @@ function rankCards(c,s,q){const crown=crownOf(s);const k0=curIdx();
   return {pos,crown,html}}
 function saveScroll(){const sels=[".ed-side",".k-names",".k-wall",".plist .items",".sheet"];return {w:HOST.scrollTop,e:sels.map(sel=>{const el=SR.querySelector(sel);return [sel,el?el.scrollTop:0,el?el.scrollLeft:0]})}}
 function restoreScroll(o){o.e.forEach(([sel,t,l])=>{const el=SR.querySelector(sel);if(el&&(t||l)){el.scrollTop=t;el.scrollLeft=l}});if(Math.abs(HOST.scrollTop-o.w)>2)HOST.scrollTop=o.w}
-function render(){XP_C.clear();SP_C.clear();if(window.EPS)UI.noteOK=!!EPS.isUnl();const _s=saveScroll();renderInner();restoreScroll(_s)}
+function render(){XP_C.clear();SP_C.clear();if(window.EPS)UI.noteOK=!!EPS.isUnl();const _s=saveScroll();eCheck();renderInner();restoreScroll(_s)}
 function renderInner(){
   const app=$("#app");hideRelais();hideTip();
   applyWall(UI.view==="editor"?wallById(UI.edWall):(UI.view!=="home"&&cls())?classWall():builtinWall());
@@ -430,14 +432,14 @@ function tabMur(){
     <div class="kpis"><div class="kpi"><b>${t.n}</b><span>voies aujourd’hui</span></div><div class="kpi"><b>${t.tops}</b><span>tops aujourd’hui</span></div><div class="kpi"><b>${fmtN(t.meters,1)} m</b><span>grimpés aujourd’hui</span></div><div class="kpi"><b>${cy.points}</b><span>points du cycle</span></div><div class="kpi"><b>${idxLabel(t.maxIdx)}</b><span>meilleur top aujourd’hui</span></div><div class="kpi"><b>${idxLabel(cy.maxIdx)}</b><span>meilleur top</span></div></div>
     <div class="spacer"></div><button class="btn vfiche" data-act="fiche" data-id="${sel.id}">👤 Voir la fiche</button></div>`}
   const list=sel?climbList(s,sel.id):"";
-  return `<div class="wallgrid">
+  return `<div class="wallgrid ${eOn()?"hasobj":""}">
     <aside class="plist"><input type="text" placeholder="Chercher un élève" data-chg="search" value="${esc(UI.search)}" aria-label="Chercher un élève"><div class="items">${items}</div></aside>
     <section>${climber}
       <div class="wallbar"><label class="wallpick" style="order:9">Mur ${wallSelect(c)}<button class="btn sm" data-act="edOpen" data-id="${CUR.id}">Modifier ce mur</button></label><div class="seg" role="group" aria-label="Affichage des voies"><button class="${UI.wallScope==="today"?"on":""}" data-act="scope" data-v="today">Aujourd’hui</button><button class="${UI.wallScope==="cycle"?"on":""}" data-act="scope" data-v="cycle">Tout le cycle</button></div>
       <span class="small muted">${sel?"Prise touchée = hauteur atteinte · anneau jaune = top":"Les points gris montrent ce que la classe a grimpé."}</span></div>
-      ${classGoalHtml(s)}<div class="wallcard"><div class="wallscroll" id="wallscroll"></div>${sel?"":`<div class="wallhint">Choisis d’abord le grimpeur dans la liste</div>`}</div>
+      <div class="g2">${classGoalHtml(s)}${eLine()}</div><div class="wallcard"><div class="wallscroll" id="wallscroll"></div>${sel?"":`<div class="wallhint">Choisis d’abord le grimpeur dans la liste</div>`}</div>
       ${list}
-    </section></div>`;
+    </section>${eOn()?ePanel():""}</div>`;
 }
 function climbList(s,stId){
   const rt=RT();const cs=s.climbs.filter(c=>c.st===stId).sort((a,b)=>b.ts-a.ts);
@@ -460,7 +462,7 @@ function climbPaths(scopeSess,rt,stId){if(!stId)return "";if(HOLD_ROUTE.length!=
 function topBadges(scopeSess,s,rt){
   const byLane={};
   scopeSess.forEach(x=>x.climbs.forEach(k=>{if(k.st!==UI.st||!k.top)return;const r=rt[k.route];if(!r||r._w!==CUR.id||!LANE_POLY[r.lane])return;
-    const L=byLane[r.lane]=byLane[r.lane]||{};const e=L[r.id]=L[r.id]||{r,n:0,today:false,fresh:false,mode:null};e.n++;if(k.mode==="tete")e.mode="tete";else if(k.mode&&!e.mode)e.mode="moulinette";if(x.id===s.id)e.today=true;if(k.id===UI.pending)e.fresh=true}));
+    const L=byLane[r.lane]=byLane[r.lane]||{};const e=L[r.id]=L[r.id]||{r,n:0,today:false,fresh:false,mode:null};e.n++;if(k.mode==="tete")e.mode="tete";else if(k.mode==="magique"&&e.mode!=="tete")e.mode="magique";else if(k.mode&&!e.mode)e.mode="moulinette";if(x.id===s.id)e.today=true;if(k.id===UI.pending)e.fresh=true}));
   let h="";
   Object.entries(byLane).forEach(([lane,L])=>{const items=Object.values(L).sort((a,b)=>gIdx(b.r.grade)-gIdx(a.r.grade));const rel=RELAIS[lane]||[];
     const cx=rel.length?rel.reduce((a,p)=>a+p[0],0)/rel.length:(LANE_POLY[lane][0][0]+LANE_POLY[lane][1][0])/2;
@@ -473,7 +475,7 @@ function topBadges(scopeSess,s,rt){
         <circle r="12.5" fill="${COLORS[e.r.color]?.ring||"#13233F"}"/>${e.r.color==="toutes"?`<g>${rbDisc(10.5)}</g>`:e.r.color==="bicolore"?`<path d="M0-10.5A10.5 10.5 0 0 0 0 10.5z" fill="${c1(e.r)}"/><path d="M0-10.5A10.5 10.5 0 0 1 0 10.5z" fill="${c2(e.r)}"/>`:`<circle r="10.5" fill="${fill}"/>`}
         <path d="M-5 .5l3.4 3.6L5.5-4" fill="none" stroke="${DARK_TXT[e.r.color]?"#13233F":"#fff"}" stroke-width="3" ${e.r.color==="bicolore"?'style="stroke:#fff;filter:drop-shadow(0 0 1px #13233F)"':""} stroke-linecap="round" stroke-linejoin="round"/>
         ${e.n>1?`<circle cx="10" cy="-10" r="7" fill="#F2B705" stroke="#13233F" stroke-width="1.5"/><text x="10" y="-6.6" text-anchor="middle" font-size="9.5" font-weight="700" fill="#13233F">${e.n}</text>`:""}
-        ${modeSvg(e.mode,-10,10)}<title>${esc(laneLabel(lane)+" · "+routeLabel(e.r)+" "+e.r.grade+(e.mode==="tete"?" · en tête":e.mode?" · en moulinette":""))}</title></g></g>`});
+        ${modeSvg(e.mode,-10,10)}<title>${esc(laneLabel(lane)+" · "+routeLabel(e.r)+" "+e.r.grade+(e.mode==="tete"?" · en tête":e.mode==="magique"?" · avec nœud magique":e.mode?" · en moulinette":""))}</title></g></g>`});
   });
   return h;
 }
@@ -582,7 +584,7 @@ function drawClimb(){
    ${o.showRoutes?`<div class="rp-c" style="margin-top:10px">${others.map(x=>`<button class="rp-b ${x.id===o.route?"on":""}" data-act="clRoute" data-id="${x.id}" title="${esc(routeLabel(x))}">${cart(x,24)}<span class="grade">${esc(x.grade)}</span></button>`).join("")}</div>`:`<button class="linkbtn" data-act="clShowRoutes">Ce n’est pas la bonne voie ?</button>`}
    ${(()=>{const s0=curSess();const ex=s0?s0.climbs.filter(k=>k.st===UI.st&&k.route===o.route):[];return ex.length?`<div class="clex"><div class="f">Déjà noté aujourd’hui sur cette voie</div>${ex.map(k=>`<div class="clex-r"><span><b>${k.top?"Top":Math.round(k.pct*100)+" %"}</b> · ${fmtN(laneH(o.lane)*(k.top?1:k.pct),1)} m · ${modeTag(k.mode,true)} · ${new Date(k.ts).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}</span><button class="btn sm cl-del" data-act="clDel" data-id="${k.id}">🗑 Supprimer</button></div>`).join("")}<p class="small muted">Erreur de saisie ? Supprime-la, puis enregistre la bonne valeur ci-dessous.</p></div>`:""})()}
    <div class="f" style="margin-top:14px">Comment ?</div>
-   <div class="modesel" role="radiogroup" aria-label="Mode de grimpe"><button class="modebtn ${o.mode!=="tete"?"on":""} m" role="radio" aria-checked="${o.mode!=="tete"}" data-act="clMode" data-v="moulinette"><b>Moulinette</b><span>corde déjà en haut</span></button><button class="modebtn ${o.mode==="tete"?"on":""} t" role="radio" aria-checked="${o.mode==="tete"}" data-act="clMode" data-v="tete"><b>En tête</b><span>le grimpeur mousquetonne · +${S.config.leadBonus??30} % de points</span></button></div>
+   <div class="modesel" role="radiogroup" aria-label="Mode de grimpe"><button class="modebtn ${o.mode!=="tete"&&o.mode!=="magique"?"on":""} m" role="radio" aria-checked="${o.mode!=="tete"&&o.mode!=="magique"}" data-act="clMode" data-v="moulinette"><b>Moulinette</b><span>corde déjà en haut</span></button><button class="modebtn ${o.mode==="magique"?"on":""} g" role="radio" aria-checked="${o.mode==="magique"}" data-act="clMode" data-v="magique"><b>Nœud magique</b><span>moulinette avec nœud magique ou élastique · +${Math.min(S.config.magBonus??20,Math.max(0,(S.config.leadBonus??80)-1))} % de points</span></button><button class="modebtn ${o.mode==="tete"?"on":""} t" role="radio" aria-checked="${o.mode==="tete"}" data-act="clMode" data-v="tete"><b>En tête</b><span>le grimpeur mousquetonne · +${S.config.leadBonus??80} % de points</span></button></div>
    <div class="assq">🤝 Qui t’a assuré ?</div>
    <div class="asscb"><div class="asscur">${o.ass&&stById(o.ass)?`${pIco(o.ass)} <b>${esc(stName(stById(o.ass)))}</b><button class="assx" data-act="clAss" data-id="" aria-label="Retirer l’assureur">✕</button>`:`<span class="muted">Personne / je ne sais pas</span>`}</div>
     <input type="search" id="assQ" placeholder="🔎 Tape une lettre du nom de l’assureur…" autocomplete="off" aria-label="Chercher l’assureur">
@@ -598,9 +600,9 @@ function wireAss(){const q=$("#assQ"),L=$("#assList");if(!q||!L)return;let act=-
   q.addEventListener("input",filt);q.addEventListener("focus",()=>{L.hidden=false});
   q.addEventListener("blur",()=>setTimeout(()=>{if(L.isConnected)L.hidden=true},250));
   q.addEventListener("keydown",e=>{const V=vis();if(e.key==="ArrowDown"){e.preventDefault();act=Math.min(V.length-1,act+1);hi()}else if(e.key==="ArrowUp"){e.preventDefault();act=Math.max(0,act-1);hi()}else if(e.key==="Enter"){e.preventDefault();const b=V[act>=0?act:0];if(b)b.click()}else if(e.key==="Escape"){L.hidden=true}})}
-const MODE_COL={tete:"#E8590C",moulinette:"#0B7285"};
-function modeTag(m,short){if(!m)return"";return `<span class="modetag ${m}" title="${m==="tete"?"En tête":"En moulinette"}">${m==="tete"?(short?"T":"Tête"):(short?"M":"Moulinette")}</span>`}
-function modeSvg(m,x,y){if(!m)return"";return `<g transform="translate(${x},${y})"><rect x="-6.5" y="-6.5" width="13" height="13" rx="3.5" fill="${MODE_COL[m]}" stroke="#fff" stroke-width="1.6"/><text y="3.4" text-anchor="middle" font-size="9.5" font-weight="700" font-family="Arial" fill="#fff">${m==="tete"?"T":"M"}</text></g>`}
+const MODE_COL={tete:"#E8590C",magique:"#7048E8",moulinette:"#0B7285"};
+function modeTag(m,short){if(!m)return"";return `<span class="modetag ${m}" title="${m==="tete"?"En tête":m==="magique"?"En moulinette avec nœud magique":"En moulinette"}">${m==="tete"?(short?"T":"Tête"):m==="magique"?(short?"N":"Nœud magique"):(short?"M":"Moulinette")}</span>`}
+function modeSvg(m,x,y){if(!m)return"";return `<g transform="translate(${x},${y})"><rect x="-6.5" y="-6.5" width="13" height="13" rx="3.5" fill="${MODE_COL[m]}" stroke="#fff" stroke-width="1.6"/><text y="3.4" text-anchor="middle" font-size="9.5" font-weight="700" font-family="Arial" fill="#fff">${m==="tete"?"T":m==="magique"?"N":"M"}</text></g>`}
 function escPMdef(){return {steps:[1,2,3],val:10,plus:ESC_PLUS.map(t=>({t,pts:null})),minus:ESC_MOINS.map(t=>({t,pts:null}))}}
 function escCfg(){const c=S.config.pm;return c&&c.plus?c:escPMdef()}
 function escVal(){return +escCfg().val||0}
@@ -619,7 +621,7 @@ function saveClimb(){
   const k={id:uid(),st:UI.st,route:o.route,top:!!o.top,pct:o.top?1:o.pct,x:Math.round(rp[0]),y:Math.round(rp[1]),ass:o.ass||null,mode:o.mode||"moulinette",ts:Date.now(),by:UI.view==="kiosk"?"kiosk":UI.mode};
   const before=statsFor(sessList(UI.classId),UI.st);const kk=curIdx();XP_C.clear();
   const myAll=sessList(UI.classId).flatMap(x=>x.climbs.filter(c=>c.st===UI.st));const prevLead=myAll.some(c=>c.mode==="tete"),prevLeadTop=myAll.some(c=>c.mode==="tete"&&c.top),firstEver=myAll.length===0,routeTried=myAll.some(c=>c.route===k.route),prevBestRoute=myAll.filter(c=>c.route===k.route).reduce((m,c)=>Math.max(m,c.top?1:c.pct),0);
-  const xb=xpData(UI.classId,UI.st,kk);const ab=k.ass?xpData(UI.classId,k.ass,kk):null;const bdB=badgeData(cls(),UI.st,kk).filter(q=>q.ok).map(q=>q.id);
+  const xb=xpData(UI.classId,UI.st,kk);const ab=k.ass?xpData(UI.classId,k.ass,kk):null;const eoB=eLevels(UI.st),eoA=k.ass?eLevels(k.ass):null;const bdB=badgeData(cls(),UI.st,kk).filter(q=>q.ok).map(q=>q.id);
   s.climbs.push(k);if(!(s.present||[]).includes(UI.st)){s.present=s.present||[];s.present.push(UI.st)}
   markSess(s.id);UI.pending=k.id;UI.lastMode=k.mode;closeModal();window.EPS_SND&&EPS_SND(k.top?"win":"ok");
   const after=statsFor(sessList(UI.classId),UI.st);const gain=after.points-before.points;XP_C.clear();
@@ -643,6 +645,7 @@ function saveClimb(){
   if(bdA.length)badge={icon:bdA[0].icon,label:"Badge "+bdA[0].n};
   else if(xa.level.i>xb.level.i)badge={icon:`<span class="bv-lvlemo">${xa.level.emo}</span>`,label:"Niveau "+xa.level.name};
   else{const nd=newDef(xb,xa);if(nd.length)badge={icon:`<span class="bv-lvlemo">🎯</span>`,label:"Défi réussi : "+nd[0].lab}}
+  if(!badge){const eg=eGains(UI.st,eoB,nm).concat(eoA?eGains(k.ass,eoA,stById(k.ass)?.prenom||""):[]);if(eg.length)badge={icon:`<span class="bv-lvlemo">${eg[0].emo}</span>`,label:eg[0].t+" "+eg[0].d}}
   const g=r?gIdx(r.grade):-1;let tip;
   if(k.top&&k.mode!=="tete"&&g>=gIdx("4C"))tip=pick(["Prochaine étape : essaie-la en tête !","Tente une voie un cran plus dure."]);
   else if(k.top&&k.mode==="tete")tip=pick(["Mousquetonne toujours à hauteur de taille.","Essaie une voie plus dure en tête !"]);
@@ -910,7 +913,7 @@ function exportXlsx(){
   const c=cls();const ss=sessList(c.id);const rt=RT();const cfg=S.config;
   const notes=students(c).map(st=>{const n=noteFor(c,st.id);const o={Nom:st.nom,Prénom:st.prenom,Sexe:st.sexe,Points:n.st.points,"Voies réussies":n.st.tops,"Voies partielles":n.st.partials,"Mètres grimpés":Math.round(n.st.meters*10)/10,"Meilleur top":idxLabel(n.st.maxIdx),"Permis (points)":(()=>{const q=permit(c.id,st.id);return q.validated?q.pts:q.everConfirmed?"Retiré":"Non confirmé"})()};
     if(UI.noteOK){o["Difficulté /"+cfg.weights.perf]=Math.round(n.perf*10)/10;o["Retraits d’assurage"]=n.nr;o["Assurage /"+cfg.weights.ass]=Math.round(n.ass*10)/10;cfg.criteria.forEach((cr,i)=>{o[cr]=n.vals[i]==null?"":LV[n.vals[i]];o[cr+" /"+(cfg.critMax||4)]=n.vals[i]==null?"":Math.round(n.crit[i]*10)/10});o["Note /20"]=Math.round(n.total*10)/10}return o});
-  const climbs=[];ss.forEach((s,i)=>s.climbs.forEach(k=>{const st=stById(k.st);const r=rt[k.route];const a=k.ass?stById(k.ass):null;climbs.push({Séance:i+1,Date:s.date,Élève:stName(st),Couloir:r?.lane||"",Voie:r?routeLabel(r):"",Cotation:r?.grade||"",Résultat:k.top?"Top":Math.round(k.pct*100)+" %",Mode:k.mode==="tete"?"En tête":k.mode?"Moulinette":"",Mètres:Math.round(climbM(k,rt)*10)/10,Points:climbScore(k,rt),"Assuré par":a?stName(a):""})}));
+  const climbs=[];ss.forEach((s,i)=>s.climbs.forEach(k=>{const st=stById(k.st);const r=rt[k.route];const a=k.ass?stById(k.ass):null;climbs.push({Séance:i+1,Date:s.date,Élève:stName(st),Couloir:r?.lane||"",Voie:r?routeLabel(r):"",Cotation:r?.grade||"",Résultat:k.top?"Top":Math.round(k.pct*100)+" %",Mode:k.mode==="magique"?"Moulinette nœud magique":k.mode==="tete"?"En tête":k.mode?"Moulinette":"",Mètres:Math.round(climbM(k,rt)*10)/10,Points:climbScore(k,rt),"Assuré par":a?stName(a):""})}));
   const rem=[];ss.forEach((s,i)=>s.remarks.forEach(r=>rem.push({Séance:i+1,Date:s.date,Élève:stName(stById(r.st)),Remarque:r.reason})));
   const wb=XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(notes),"Bilan");
@@ -953,7 +956,8 @@ function openSettings(){
   <h3 class="sub">Défi de la classe</h3>
   <label class="f">Objectif collectif : mètres à grimper par élève présent<input type="number" min="2" max="100" value="${cfg.classGoalPer||12}" data-chg="cfgNum" data-k="classGoalPer"></label>
   <h3 class="sub">Grimpe en tête</h3>
-  <label class="f">Bonus de points pour une voie grimpée en tête (%)<input type="number" min="0" max="200" step="5" value="${cfg.leadBonus??30}" data-chg="cfgNum" data-k="leadBonus"></label>
+  <label class="f">Bonus de points pour une voie grimpée en tête (%)<input type="number" min="0" max="200" step="5" value="${cfg.leadBonus??80}" data-chg="cfgNum" data-k="leadBonus"></label>
+  <label class="f">Bonus pour une voie en moulinette avec nœud magique ou élastique (%, plus petit que la tête)<input type="number" min="0" max="200" step="5" value="${cfg.magBonus??20}" data-chg="cfgNum" data-k="magBonus"></label>
   <h3 class="sub">➕➖ Boutons ＋/−</h3><p class="small muted" style="margin-top:0">Nombres proposés au clic, valeur d’un point (actuellement ${fmtN(escVal(),1)} pts au classement) et liste des raisons.</p><button class="btn" data-act="pmcfg">⚙️ Régler les boutons ＋/−</button>
   <h3 class="sub">🎯 Objectif individuel de séance</h3>
   <p class="small muted" style="margin-top:0">Rempli quand l’élève atteint ces deux nombres dans la séance : son nom passe en vert dans le classement, il gagne la médaille d’investissement et le bonus de points.</p>
@@ -1177,7 +1181,7 @@ const ACT={
   closeSess(){const s=curSess();if(!s)return;s.closed=true;markSess(s.id);render();toast("Séance clôturée · +1 point pour les assureurs sans remarque")},
   closeSessQ(){requireTeacher(()=>{const s=curSess();if(!s||!confirm(`Clôturer la séance ${curIdx()+1} d’escalade ?\n\nÀ l’accueil, le logiciel proposera ensuite de démarrer la séance ${curIdx()+2}. La séance reste consultable dans « Séances passées ».`))return;ACT.closeSess();ACT.home()})},
   reopenSess(){const s=curSess();if(!s)return;s.closed=false;markSess(s.id);render()},
-  pick(t){if(UI.st!==t.dataset.id&&escAbs(t.dataset.id))return;UI.st=UI.st===t.dataset.id?null:t.dataset.id;render();if(UI.view==="kiosk"&&UI.st&&innerWidth<860)$(".k-wall")?.scrollIntoView({behavior:"smooth",block:"start"})},
+  pick(t){if(UI.st!==t.dataset.id&&escAbs(t.dataset.id))return;UI.st=UI.st===t.dataset.id?null:t.dataset.id;render();badgePop();if(UI.view==="kiosk"&&UI.st&&innerWidth<860)$(".k-wall")?.scrollIntoView({behavior:"smooth",block:"start"})},
   scope(t){UI.wallScope=t.dataset.v;render()},
   rankScope(t){UI.rankScope=t.dataset.v;render()},
   rankView(t){UI.rankView=t.dataset.v;render()},
@@ -1563,6 +1567,7 @@ function linkClass(atpId){
   if(ch)markClass(c.id);return c.id;
 }
 function ESC_exit(){const c=cls();if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});UI.view="class";HOST.hidden=true;document.documentElement.classList.remove("esc-on");if(window.EPS)EPS.home(c&&c.atpId,"escalade")}
+<!--@include js/escalade-objectifs.js-->
 window.ESC={
   info(atpId){migrateLegacy();const c=Object.values(S.classes).find(x=>x.atpId===atpId);if(!c)return {n:0,wall:wallById(null).name};
     const ss=sessList(c.id);const l=ss[ss.length-1];return {n:ss.length,date:l&&l.date,today:!!l&&l.date===todayISO(),open:!!l&&!l.closed,climbs:l?l.climbs.length:0,wall:wallById(c.wallId).name,list:ss.map((x,i)=>({id:x.id,n:i+1,date:x.date,climbs:x.climbs.length,closed:!!x.closed}))}},

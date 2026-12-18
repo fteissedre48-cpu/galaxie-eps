@@ -55,13 +55,14 @@ function desc(aj, bj){
   const chg = (x, y) => Object.keys({...x, ...y}).filter(k => JSON.stringify((x || {})[k]) !== JSON.stringify((y || {})[k]));
   let t = "";
   if(act === "musculation"){
-    t = say(diff(a.logs, b.logs), l => `de ${nm(l.st)} (${l.min ? (l.str ? l.str + " coups de bras" : l.min + " min") : `${l.sets} × ${l.reps}${l.kg ? " à " + String(l.kg).replace(".", ",") + " kg" : ""}`})`, "exercice");
+    t = say(diff(a.logs, b.logs), l => `de ${nm(l.st)} (${l.min ? (l.str ? l.str + " coups de bras" : l.min + " min") : `${l.sets} × ${l.dur ? (l.dur >= 60 ? Math.floor(l.dur / 60) + " min" + (l.dur % 60 ? " 30" : "") : l.dur + " s") : l.reps}${l.kg ? " à " + String(l.kg).replace(".", ",") + " kg" : ""}`})`, "exercice");
     if(!t) for(const [k, l] of [["max", "charge maximale"], ["body", "taille et poids"], ["bp", "points ＋/−"], ["prog", "séance choisie"], ["goals", "objectif"], ["mode", "choix de travail"], ["skip", "exercice passé"]]){ const c = chg(a[k], b[k]); if(c.length){ t = `${l} de ${nm(c[0])}`; break; } }
     if(!t && JSON.stringify([a.cobj, a.cdef]) !== JSON.stringify([b.cobj, b.cdef])) t = "réglage des défis de classe";
   } else if(act === "badminton"){
-    t = say(diff(a.matches, b.matches), m => `${nm(m.w)} – ${nm(m.l)}${m.score ? " (" + m.score + ")" : ""}`, "match") || say(diff(a.events, b.events), e => `de ${nm(e.pid)} (${e.pts > 0 ? "+" : ""}${e.pts} · ${e.reason})`, "points") || (JSON.stringify(a.events) !== JSON.stringify(b.events) ? "points modifiés" : "") || (JSON.stringify(a.matches) !== JSON.stringify(b.matches) ? "match corrigé" : "") || (JSON.stringify(a.players) !== JSON.stringify(b.players) ? "liste des élèves" : "");
+    t = say(diff(a.matches, b.matches), m => `${nm(m.w)} – ${nm(m.l)}${m.score ? " (" + m.score + ")" : ""}`, "match") || say(diff(a.events, b.events), e => `de ${nm(e.pid)} (${e.pts > 0 ? "+" : ""}${e.pts} · ${e.reason})`, "points") || (JSON.stringify(a.events) !== JSON.stringify(b.events) ? (a.events.length < b.events.length && b.events.slice(-1)[0].kind === "reset" ? "remise à niveau des points de la classe" : "points modifiés") : "") || (JSON.stringify(a.matches) !== JSON.stringify(b.matches) ? "match corrigé" : "") || (JSON.stringify(a.players) !== JSON.stringify(b.players) ? "liste des élèves" : "");
   } else if(act === "escalade"){
     for(const k in b.s){ const x = (a.s || {})[k]; if(!x) continue; t = say(diff(x.climbs, b.s[k].climbs), c => `de ${nm(c.st)}`, "voie") || say(diff(x.remarks, b.s[k].remarks), c => `de ${nm(c.st)}`, "remarque"); if(t) break; }
+    if(!t && JSON.stringify([a.c.cobj, a.c.cdef]) !== JSON.stringify([b.c.cobj, b.c.cdef])) t = "réglage des défis de classe";
   } else {
     const c = chg(a.val, b.val), i = chg(a.indiv, b.indiv);
     if(c.length){ const te = (b.teams || []).find(x => x.id === c[0]); t = `figure de l’équipe ${te ? te.name : ""}`; } else if(i.length) t = `points de ${nm(i[0])}`; else if(JSON.stringify(a.teams) !== JSON.stringify(b.teams)) t = "composition des équipes";

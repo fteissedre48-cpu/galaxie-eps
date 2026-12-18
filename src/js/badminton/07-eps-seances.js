@@ -1,5 +1,12 @@
 /* ==================== Enregistrement « comme un document » ==================== */
 const DOCNAME = "Galaxie EPS SC.json";
+let docReady = false;   // un fichier a été ouvert ou créé depuis le lancement : la fenêtre obligatoire peut se fermer
+/* les fenêtres Ouvrir / Enregistrer sous partent du dossier du dernier fichier utilisé */
+async function pickFile(kind, o){ const L = fileHandle || docLast; const f = kind === "open" ? window.showOpenFilePicker : window.showSaveFilePicker;
+  const base = Object.assign({types:[{description:"Fichier Galaxie EPS SC", accept:{"application/json":[".json"]}}]}, o);
+  if(L){ try { return await f(Object.assign({}, base, {startIn:L})); } catch(e){ if(e && e.name === "AbortError") throw e; } }
+  return await f(Object.assign({id:"galaxie-eps"}, base)); }
+function docReadyNow(){ docReady = true; const d = $("#dlgSave"); if(d && d.open) d.close(); }
 let docLast = null, docDirty = false, docStamp = null, docWhen = null, docDL = null, docOpenedAt = null;
 const bundleCount = d => ((d && d.classes) || []).filter(c => c.data && Array.isArray(c.data.players)).length;
 const hhmm = d => d.toLocaleTimeString("fr-FR", {hour:"2-digit", minute:"2-digit"});
@@ -25,7 +32,7 @@ function docAskReplace(name, d){
   if(d.share) return true;      // la confirmation est demandée par l’activité
   if(kind === "module") return confirm(`📂 « ${name} » ne contient que les données d’une activité (${d.escalade ? "escalade" : "musculation"}).\n\nLes installer dans le logiciel ? Les classes actuelles sont conservées.`);
   if(kind === "classe") return true;
-  if(!CLS.list.length) return true;
+  if(!CLS.list.length || !docReady) return true;   // ouverture obligatoire au lancement : le fichier fait foi (une copie de secours du navigateur est gardée)
   return confirm(`📂 Ouvrir « ${name} » (${bundleCount(d)} classe${bundleCount(d) > 1 ? "s" : ""}) ?\n\nLes classes affichées actuellement (${CLS.list.length}) seront remplacées par celles du fichier.${docDirty && !fileHandle ? "\n⚠️ Des modifications n’ont pas été enregistrées dans un fichier : elles seront perdues." : ""}\n\n(Une copie de secours est gardée dans le navigateur.)`);
 }
 function replaceAll(d){
@@ -49,7 +56,7 @@ function replaceAll(d){
 async function openDoc(h){
   try {
     if(!h){ if(!(typeof window.showOpenFilePicker === "function" && topLevel)){ $("#homeFile").click(); return; }
-      [h] = await window.showOpenFilePicker({id:"galaxie-eps", types:[{description:"Fichier Galaxie EPS SC", accept:{"application/json":[".json"]}}]}); }
+      [h] = await pickFile("open", {}); }
     if(h.requestPermission && (await h.requestPermission({mode:"readwrite"})) !== "granted"){ toast("Le navigateur n’a pas donné l’autorisation d’utiliser ce fichier"); return; }
     const d = JSON.parse(await (await h.getFile()).text());
     if(!docAskReplace(h.name, d)) return;
@@ -59,18 +66,18 @@ async function openDoc(h){
     if(d.partial || Array.isArray(d.players)){ fileHandle = prev; docDirty = true; fileSaveSoon(); return; }   // fichier d’une seule classe ou activité : on n’écrit jamais dedans
     fileHandle = h; docLast = h; docStamp = d.saved || null; docWhen = null; docOpenedAt = new Date(); fileLast = null; docDirty = false; fileErr = "";
     try { await idbSet("fileHandle", h); await idbSet("dirHandle", null); } catch(e){}
-    docAskLoc(h); toast(`📂 « ${h.name} » ouvert : ${bundleCount(d)} classe${bundleCount(d) > 1 ? "s" : ""}. Les modifications y seront enregistrées automatiquement.`);
+    docReadyNow(); docAskLoc(h); toast(`📂 « ${h.name} » ouvert : ${bundleCount(d)} classe${bundleCount(d) > 1 ? "s" : ""}. Les modifications y seront enregistrées automatiquement.`);
   } catch(e){ if(e && e.name !== "AbortError") toast("Ce fichier ne peut pas être ouvert (" + (e.message || e) + ")"); }
   renderHomeSave(); saveStatus();
 }
 function dlBundle(){ const d = new Date(); const nm = `Galaxie EPS SC ${d.toISOString().slice(0,10)} ${String(d.getHours()).padStart(2,"0")}h${String(d.getMinutes()).padStart(2,"0")}.json`;
   try { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(bundle(), null, 1)], {type:"application/json"})); a.download = nm; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); } catch(e){ toast("Téléchargement impossible"); return; }
-  docDL = d; docDirty = false; try { EPSStore.setItem("eps.lastdl", d.toISOString()); } catch(e){} toast(`💾 Fichier téléchargé : « ${nm} »`); renderHomeSave(); }
+  docDL = d; docDirty = false; docReadyNow(); try { EPSStore.setItem("eps.lastdl", d.toISOString()); } catch(e){} toast(`💾 Fichier téléchargé : « ${nm} »`); renderHomeSave(); }
 async function saveAsDoc(){
   if(!(typeof window.showSaveFilePicker === "function" && topLevel)){ dlBundle(); return; }
-  try { const h = await window.showSaveFilePicker({id:"galaxie-eps", suggestedName:DOCNAME, types:[{description:"Fichier Galaxie EPS SC", accept:{"application/json":[".json"]}}]});
+  try { const h = await pickFile("save", {suggestedName:(fileHandle || docLast) ? (fileHandle || docLast).name : DOCNAME});
     const prev = fileHandle, ps = docStamp; fileHandle = h; dirHandle = null; docStamp = null; fileErr = "";
-    if(await writeFile(true)){ docLast = h; docAskLoc(h); try { await idbSet("fileHandle", h); await idbSet("dirHandle", null); } catch(e){} toast(`💾 Enregistré dans « ${h.name} ». Les prochaines modifications y seront enregistrées automatiquement.`); }
+    if(await writeFile(true)){ docLast = h; docReadyNow(); docAskLoc(h); try { await idbSet("fileHandle", h); await idbSet("dirHandle", null); } catch(e){} toast(`💾 Enregistré dans « ${h.name} ». Les prochaines modifications y seront enregistrées automatiquement.`); }
     else { fileHandle = prev; docStamp = ps; }
   } catch(e){ if(e && e.name !== "AbortError") toast("Enregistrement impossible (" + (e.message || e) + ")"); }
   renderHomeSave(); saveStatus();
@@ -100,14 +107,28 @@ renderHomeSave = function(){
   on("docSaveAs", saveAsDoc); on("docReopen", () => openDoc(docLast)); on("docNew", saveAsDoc); on("docReload", () => openDoc(fileHandle)); on("docForce", docForce); on("docRetry", () => writeFile(true));
 };
 setTimeout(() => { if(cloudState !== "on") epsSaveCheck(); }, 2500);
+/* Avertissement avant de quitter : le navigateur affiche toujours « Quitter le site ? » (son texte ne peut pas être changé),
+   et une fenêtre du logiciel rappelle d’enregistrer en revenant à l’accueil. */
+let leaveWarnAt = 0;
+function leaveWarn(){ if(Date.now() - leaveWarnAt < 15000) return; if($("#dlgSave").open) return; leaveWarnAt = Date.now();
+  let m = $("#leaveDlg"); if(m) m.remove(); m = document.createElement("dialog"); m.id = "leaveDlg";
+  m.innerHTML = `<div class="lv-c" role="alertdialog" aria-modal="true" aria-labelledby="lvT"><h2 id="lvT">⚠️ Attention !</h2><p>N’oublie pas de faire <b>💾 Enregistrer sous</b> pour ne perdre aucune donnée.</p>${fileHandle && !fileErr && !docDirty ? `<p class="lv-s">✓ Dernières modifications déjà écrites dans « ${esc(fileHandle.name)} ».</p>` : ""}<div class="lv-b"><button class="btn" data-lv="save">💾 Enregistrer sous…</button><button class="btn alt" data-lv="close">Continuer à travailler</button></div></div>`;
+  document.body.appendChild(m); try { m.showModal(); } catch(_){ m.setAttribute("open", ""); }   // au-dessus de toute autre fenêtre
+  m.addEventListener("cancel", () => m.remove());
+  m.addEventListener("click", async e => { const b = e.target.closest("[data-lv]"); if(!b && e.target !== m) return; m.remove(); if(b && b.dataset.lv === "save") await saveAsDoc(); });
+}
+// Le navigateur ne laisse pas afficher une fenêtre du logiciel au moment où l’on ferme la page :
+// le rappel s’affiche donc en revenant à l’accueil (après « Accueil » ou après avoir clôturé une séance).
+let homeSeen = false;
+{ const _sh = showHome; showHome = function(){ const back = homeSeen && $("#home").hidden; homeSeen = true; _sh.apply(this, arguments); if(back) setTimeout(leaveWarn, 450); }; }
 window.addEventListener("beforeunload", e => {
-  if(!docDirty) return;
-  if(fileHandle && !fileErr){ try { clearTimeout(fileTimer); writeFile(false); } catch(_){} }
-  e.preventDefault(); e.returnValue = "Des modifications ne sont pas enregistrées dans votre fichier."; return e.returnValue;
+  if(docDirty && fileHandle && !fileErr){ try { clearTimeout(fileTimer); writeFile(false); } catch(_){} }
+  if(!docReady && !docDirty) return;   // rien d’ouvert ni de modifié : on laisse partir
+  e.preventDefault(); e.returnValue = "Attention, n’oublie pas de faire Enregistrer sous pour ne perdre aucune donnée."; return e.returnValue;
 });
 $("#homeRestoreBtn").addEventListener("click", () => openDoc());
 $("#homeDirBtn").addEventListener("click", () => saveDoc());
-$("#homeFile").addEventListener("change", async e => { const f = e.target.files[0]; if(!f) return; try { const d = JSON.parse(await f.text()); if(docAskReplace(f.name, d) && replaceAll(d)){ docDirty = false; toast(`📂 « ${f.name} » ouvert`); renderHomeSave(); } } catch(err){ toast("Ce fichier n’est pas un fichier Galaxie EPS SC"); } e.target.value = ""; });
+$("#homeFile").addEventListener("change", async e => { const f = e.target.files[0]; if(!f) return; try { const d = JSON.parse(await f.text()); if(docAskReplace(f.name, d) && replaceAll(d)){ docDirty = false; docReadyNow(); toast(`📂 « ${f.name} » ouvert`); renderHomeSave(); } } catch(err){ toast("Ce fichier n’est pas un fichier Galaxie EPS SC"); } e.target.value = ""; });
 setInterval(() => { if(CLS.current) save(); cloudFlush(); }, 60000);
 window.addEventListener("pagehide", () => { if(CLS.current) save(); cloudFlush(); });
 document.addEventListener("visibilitychange", () => { if(document.visibilityState === "hidden"){ if(CLS.current) save(); cloudFlush(); } });
@@ -310,7 +331,7 @@ function renderBilan(){
   const rows = S.players.filter(p => p.active !== false || ms.some(m => m.w === p.id || m.l === p.id)).map(p => {
     let g = 0, w = 0, l = 0, co = 0; ms.forEach(m => { if(m.w === p.id){ g += m.wPts; w++; } if(m.l === p.id){ g += m.lPts; l++; } if(m.cw === p.id){ g += m.cwPts || 0; co++; } if(m.cl === p.id){ g += m.clPts || 0; co++; } });
     const bd = Object.entries(S.badges[p.id] || {}).filter(([k, mid]) => BADGE_KEYS.has(k) && (v === "cycle" || mids.has(mid))).length; g += bd * BP;
-    const ev = (S.events || []).filter(e => e.pid === p.id && inP(e.seance)).reduce((a, e) => a + (Number(e.pts) || 0), 0); g += ev;
+    const ev = (S.events || []).filter(e => e.pid === p.id && inP(e.seance) && e.kind !== "reset").reduce((a, e) => a + (Number(e.pts) || 0), 0); g += ev;
     return {p, g: v === "cycle" ? C.pts[p.id] : g, gain: v === "cycle" ? C.pts[p.id] - (Number(p.init) || 0) : g, w, l, co, bd, ev};
   }).sort((a, b) => b.g - a.g || a.p.nom.localeCompare(b.p.nom, "fr"));
   $("#bilLead").textContent = v === "cycle" ? `Classement du cycle : ${S.matches.length} matchs, ${S.seances.length} séance${S.seances.length>1?"s":""}` : `Bilan de la séance ${v} : ${ms.length} match${ms.length>1?"s":""}, classé par points gagnés pendant la séance`;
@@ -322,14 +343,22 @@ $("#bilScope").addEventListener("change", renderBilan);
 /* ----- alerte sauvegarde automatique ----- */
 let saveWarnAt = 0;
 function autosaveOk(){ return (autoTarget() && !fileErr) || cloudState === "on"; }
+/* À l’ouverture du logiciel, il faut obligatoirement ouvrir son fichier .json (ou en créer un) : la fenêtre ne se ferme pas avant. */
 function epsSaveCheck(force){
-  if(!force && (fileHandle || cloudState === "on" || saveWarnAt)) return; if($("#dlgSave").open) return; saveWarnAt = Date.now();
-  const B = []; if(docLast) B.push(`<button class="btn" data-doc="reopen">📂 Rouvrir « ${esc(docLast.name)} »<small>le fichier utilisé la dernière fois</small></button>`);
-  B.push(`<button class="btn ${docLast ? "alt" : ""}" data-doc="open">📂 Ouvrir un fichier…<small>vos classes déjà enregistrées</small></button>`);
-  B.push(`<button class="btn alt" data-doc="new">💾 Créer un nouveau fichier…<small>enregistre les classes de ce navigateur</small></button>`);
+  if(docReady || fileHandle || cloudState === "on") return; if($("#dlgSave").open) return; saveWarnAt = Date.now();
+  const fs = typeof window.showOpenFilePicker === "function" && topLevel, B = [];
+  B.push(`<button class="btn doc-main" data-doc="open"><span class="doc-ico">📂</span><span>Ouvrir mon fichier .json…<small>${docLast && fs ? "la fenêtre s’ouvre dans le dossier du dernier fichier" : "le moyen le plus sûr : choisissez votre fichier de classes"}</small></span></button>`);
+  if(docLast && fs) B.push(`<button class="btn alt" data-doc="reopen">🔁 Rouvrir « ${esc(docLast.name)} »<small>le fichier utilisé la dernière fois</small></button>`);
+  B.push(`<button class="btn alt" data-doc="new">💾 Créer un nouveau fichier…<small>première utilisation, ou nouvelle année</small></button>`);
   $("#saveWarnBtns").innerHTML = B.join(""); $("#dlgSave").showModal();
 }
-$("#saveWarnBtns").addEventListener("click", async e => { const b = e.target.closest("[data-doc]"); if(!b) return; $("#dlgSave").close(); const k = b.dataset.doc; if(k === "reopen") await openDoc(docLast); else if(k === "open") await openDoc(); else await saveAsDoc(); });
+let docSkip = false;   // fermé volontairement avec la croix (test) : on ne le rouvre plus
+$("#docSkip").addEventListener("click", () => { docSkip = true; $("#dlgSave").close(); toast("Sans fichier : les modifications restent seulement dans ce navigateur. 📂 Ouvrir reste disponible en haut."); });
+$("#dlgSave").addEventListener("cancel", e => { if(!docReady && !docSkip) e.preventDefault(); });
+$("#dlgSave").addEventListener("close", () => { if(!docReady && !docSkip && !fileHandle && cloudState !== "on") setTimeout(() => { const d = $("#dlgSave"); if(!d.open) d.showModal(); }, 0); });   // Échap ne suffit pas à fermer la fenêtre obligatoire
+$("#saveWarnBtns").addEventListener("click", async e => { const b = e.target.closest("[data-doc]"); if(!b) return; const k = b.dataset.doc;
+  if(k === "new" && CLS.list.length && !confirm("Créer un nouveau fichier avec les classes actuellement dans ce navigateur ?\n\nSi vous avez déjà un fichier .json, choisissez plutôt « 📂 Ouvrir mon fichier » : c’est lui qui contient vos dernières données.")) return;
+  if(k === "reopen") await openDoc(docLast); else if(k === "open") await openDoc(); else await saveAsDoc(); });
 /* ==================== Gestion des séances (espace enseignant) ==================== */
 function badSess(cid){ const D = cid === CLS.current ? S : loadClass(cid); if(!D) return []; if(!(D.badStarted || (D.matches || []).length || (D.events || []).length || D.seance > 1)) return [];
   return (D.seances || []).map(x => { const z = D.zz && D.zz[x.n]; const k = z ? z.matches.length : (D.matches || []).filter(m => m.seance === x.n).length;

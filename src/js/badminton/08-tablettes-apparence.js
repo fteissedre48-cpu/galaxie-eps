@@ -160,7 +160,7 @@ document.addEventListener("click", e => { if(!(document.fullscreenElement || doc
 
 /* ---------- Fenêtre ＋/− commune aux 4 activités (modèle acrosport) ---------- */
 window.EPS_PM = (function(){ let O = null, step = 1;
-  function draw(){ if(!O) return; const g = O.get(); const L = O.sign > 0 ? O.plus : O.minus; const steps = O.steps || [1,2,3]; if(!steps.includes(step)) step = steps[0];
+  function draw(){ if(!O) return; const g = O.get(); const L = O.sign > 0 ? O.plus : O.minus; const steps = [...new Set([...(O.steps || [1,2,3]), 10, 20, 30, 50])]; if(!steps.includes(step)) step = steps[0];
     let m = document.getElementById("pmDlg"); if(!m){ m = document.createElement("div"); m.id = "pmDlg"; document.body.appendChild(m); m.addEventListener("click", click); }
     m.innerHTML = `<div class="pm-c" role="dialog" aria-modal="true"><div class="pm-h"><h2>${O.sign > 0 ? "➕ Ajouter" : "➖ Retirer"} des points · ${esc(O.name)}</h2>${O.onCfg ? `<button class="pm-cfg" data-pm="cfg" title="Régler les nombres, la valeur et les raisons">⚙️ Régler</button>` : ""}<button class="pm-x" data-pm="close" aria-label="Fermer">✕</button></div>
       <p class="pm-m">Points actuels : <b>${g.total > 0 ? "+" : ""}${g.total}</b>${O.note ? ` · ${O.note}` : ""}</p>
@@ -252,3 +252,83 @@ function epsGuide(act, id, name, steps, then){ let G = {}; try { G = JSON.parse(
     renderAll(); showHome(); toast("🧹 Logiciel remis à zéro : aucune classe"); return; }
   return _r(d); }; }
 { const _d = deleteClassById; deleteClassById = function(id){ if(window.ESC) ESC.hold(true); try { _d(id); } finally { if(window.ESC){ if(!CLS.list.some(c => c.id === id)){ ESC.onClassDeleted(id); if(window.MUSC) MUSC.onClassDeleted(id); if(window.ACRO) ACRO.onClassDeleted(id); } ESC.hold(false); } } EPS.refresh(); }; }
+
+/* v143 : bulle « badges de l’élève » qui sort de la ligne cliquée (musculation, escalade) */
+window.EPS_BPOP = function(root, row, name, list){
+  const old = root.querySelector(".bpop"); if(old){ old._off && old._off(); old.remove(); }
+  if(!row || !list || !list.length) return;
+  const E = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const got = list.filter(b => b.got), off = list.filter(b => !b.got);
+  const cell = b => `<span class="bp-b ${b.got ? "got" : "off"}" title="${E(b.t + (b.d ? " : " + b.d : "") + (b.got ? "" : " (à gagner)"))}"><span class="bp-i">${b.ico}${b.tier ? `<sup>${b.tier}</sup>` : ""}</span><small>${E(b.t)}</small></span>`;
+  const p = document.createElement("div"); p.className = "bpop"; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", "Badges de " + name);
+  p.innerHTML = `<div class="bp-h"><b>🏅 ${E(name)}</b><span>${got.length}/${list.length} badges</span><button class="bp-x" type="button" aria-label="Fermer">✕</button></div>`
+    + `<div class="bp-g">${got.map(cell).join("")}${off.map(cell).join("")}</div>`
+    + (got.length ? "" : `<p class="bp-e">Pas encore de badge : les badges grisés sont à gagner !</p>`);
+  root.appendChild(p);
+  const place = () => {
+    const r = row.getBoundingClientRect(), W = Math.min(400, innerWidth - 16); p.style.width = W + "px"; const H = p.offsetHeight;
+    if(r.bottom < 0 || r.top > innerHeight){ close(); return; }
+    let left = Math.max(8, Math.min(r.left + 8, innerWidth - W - 8)), top = r.top - H - 12, below = false;
+    if(top < 8){ top = r.bottom + 12; below = true; }
+    if(below && top + H > innerHeight - 8) top = Math.max(8, innerHeight - H - 8);
+    p.style.left = left + "px"; p.style.top = top + "px";
+    p.classList.toggle("below", below);
+    p.style.setProperty("--tx", Math.max(16, Math.min(W - 26, r.left + 60 - left)) + "px");
+  };
+  const close = () => { p._off(); p.remove(); };
+  const down = e => { const path = e.composedPath(); if(path.includes(p) || path.includes(row)) return; if(path.some(n => n && n.nodeType === 1 && (n.tagName === "DIALOG" || n.classList.contains("ov")))) return; close(); };
+  const key = e => { if(e.key === "Escape") close(); };
+  const scr = e => { if(!p.contains(e.target)) close(); };
+  p._off = () => { document.removeEventListener("pointerdown", down, true); document.removeEventListener("keydown", key, true); root.removeEventListener("scroll", scr, true); removeEventListener("resize", close); };
+  document.addEventListener("pointerdown", down, true); document.addEventListener("keydown", key, true); root.addEventListener("scroll", scr, true); addEventListener("resize", close);
+  p.querySelector(".bp-x").addEventListener("click", close);
+  place();
+};
+
+/* v145 : comparatif des objectifs de classe entre classes d’un même niveau (T-Pro1/T-Pro2…, 1 Pro 1/1 Pro 2…)
+   Chaque activité fournit ses chiffres : EPS_CMP_ESC() (escalade), EPS_CMP_MUSC() (musculation). */
+window.EPS_CMPOPEN = function(act, cur){
+  const E = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const key = n => String(n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[\s\-_.]*\d+\s*$/, "").replace(/[\s\-_.]+/g, "");
+  const lab = n => String(n || "").replace(/[\s\-_.]*\d+\s*$/, "").trim() || String(n || "");
+  const MED = ["", "🥉", "🥈", "🥇"];
+  const fmt = (v, u) => { v = Number(v) || 0; if(u === "kg" && v >= 1000) return (Math.round(v / 100) / 10).toLocaleString("fr-FR") + " t"; return (Math.round(v * 10) / 10).toLocaleString("fr-FR") + " " + u; };
+  const SRC = {esc:() => window.EPS_CMP_ESC && EPS_CMP_ESC(), musc:() => window.EPS_CMP_MUSC && EPS_CMP_MUSC()};
+  const TABS = [["esc","🧗 Escalade"],["musc","💪 Musculation"],["bad","🏸 Badminton"],["acro","🤸 Acrosport"]];
+  const list = (window.EPS ? EPS.list() : []).slice().sort((a, b) => String(a.name).localeCompare(String(b.name), "fr", {numeric:true}));
+  const G = {}; list.forEach(c => { const k = key(c.name); (G[k] = G[k] || {lab:lab(c.name), ids:[]}).ids.push(c.id); });
+  const curName = window.EPS ? EPS.name(cur) : "";
+  let tab = act, grp = G[key(curName)] ? key(curName) : "*";
+  const cache = {};
+  let d = document.getElementById("cmpDlg"); if(d) d.remove();
+  d = document.createElement("dialog"); d.id = "cmpDlg"; d.setAttribute("aria-label", "Comparer les classes");
+  const draw = () => {
+    const ids = grp === "*" ? list.map(c => c.id) : G[grp].ids;
+    const data = SRC[tab] ? (cache[tab] = cache[tab] || SRC[tab]()) : null;
+    const cols = ids.map(id => ({id, name:(list.find(c => c.id === id) || {}).name || "?", r:data ? data.classes.find(x => x.id === id) : null}));
+    let body;
+    if(!SRC[tab]) body = `<p class="cmp-none">${tab === "bad" ? "🏸 Le badminton" : "🤸 L’acrosport"} n’a pas encore d’objectifs de classe (défis collectifs avec paliers bronze, argent, or) : il n’y a donc rien à comparer pour l’instant.</p>`;
+    else if(!cols.some(c => c.r)) body = `<p class="cmp-none">Aucune de ces classes n’a encore commencé son cycle de ${E(data.act.toLowerCase())}.</p>`;
+    else {
+      const tot = cols.map(c => c.r ? Object.values(c.r.rows).reduce((a, x) => a + x.lv, 0) : -1), best = Math.max(...tot);
+      const head = `<tr><th>Défi de classe</th>${cols.map(c => `<th class="${c.id === cur ? "me" : ""}">${E(c.name)}${c.id === cur ? "<small>ma classe</small>" : c.r ? `<small>${c.r.n} ${data.unit}${c.r.n > 1 ? "s" : ""}</small>` : "<small>pas de cycle</small>"}</th>`).join("")}</tr>`;
+      const totR = `<tr class="cmp-tot"><td>🎖 Badges de classe gagnés</td>${cols.map((c, i) => `<td class="${c.id === cur ? "me" : ""}">${c.r ? `<b>${tot[i]}</b>${tot[i] === best && best > 0 ? " 🏆" : ""}` : "—"}</td>`).join("")}</tr>`;
+      const rows = data.defs.map(df => `<tr><td><span class="cmp-i">${df.ico}</span> ${E(df.t)}</td>${cols.map(c => { const x = c.r && c.r.rows[df.k]; if(!x) return `<td class="${c.id === cur ? "me" : ""}">—</td>`;
+        const n = x.T.length, top = n && x.lv === n ? 3 : x.lv, next = x.T[x.lv];
+        return `<td class="${c.id === cur ? "me" : ""} ${top === 3 ? "gold" : ""}"><span class="cmp-m">${top ? MED[top] : "·"}</span> ${fmt(x.v, df.u)}${next != null ? `<small>palier suivant : ${fmt(next, df.u)}</small>` : n ? "<small>✔ tout réussi</small>" : ""}</td>`; }).join("")}</tr>`).join("");
+      body = `<div class="cmp-tw"><table class="cmp-t"><thead>${head}</thead><tbody>${totR}${rows}</tbody></table></div><p class="cmp-note">🥉🥈🥇 : palier le plus haut atteint par la classe. Les chiffres comptent tout le cycle, avec les objectifs réglés dans chaque classe.</p>`;
+    }
+    d.innerHTML = `<div class="cmp-c"><div class="cmp-hd"><h2>🏫 Comparer les classes</h2><button class="cmp-x" data-cmp="x" aria-label="Fermer">✕</button></div>
+      <div class="cmp-tabs" role="tablist">${TABS.map(([k, l]) => `<button role="tab" aria-selected="${k === tab}" class="${k === tab ? "on" : ""}" data-cmp-tab="${k}">${l}</button>`).join("")}</div>
+      <div class="cmp-g"><span>Niveau :</span>${Object.entries(G).map(([k, g]) => `<button class="${k === grp ? "on" : ""}" data-cmp-g="${E(k)}">${E(g.lab)} <small>(${g.ids.length})</small></button>`).join("")}<button class="${grp === "*" ? "on" : ""}" data-cmp-g="*">Toutes les classes</button></div>${body}</div>`;
+  };
+  d.addEventListener("click", e => {
+    if(e.target === d){ d.close(); return; }
+    const b = e.target.closest("button"); if(!b) return;
+    if(b.dataset.cmp === "x"){ d.close(); return; }
+    if(b.dataset.cmpTab){ tab = b.dataset.cmpTab; draw(); }
+    else if(b.dataset.cmpG){ grp = b.dataset.cmpG; draw(); }
+  });
+  d.addEventListener("close", () => d.remove());
+  draw(); document.body.appendChild(d); d.showModal();
+};

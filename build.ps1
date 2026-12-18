@@ -25,7 +25,8 @@ function Expand-Includes([string]$text, [int]$depth) {
   })
 }
 
-$html = Expand-Includes (Read-Src "index.html") 0
+function Build-Page([string]$page, [string]$Out) {
+$html = Expand-Includes (Read-Src $page) 0
 # "@css:chemin" dans le JavaScript : remplacé par le contenu de src/css/chemin, sous forme de chaîne JS
 $html = [regex]::Replace($html, '"@css:([A-Za-z0-9_./-]+)"', {
   param($m) (Read-Src ("css/" + $m.Groups[1].Value)) | ConvertTo-Json -Compress
@@ -41,5 +42,12 @@ $html =[regex]::Replace($html, '@asset:([A-Za-z0-9_./-]+)', {
 })
 
 $dest = Join-Path $root $Out
+$dir = Split-Path -Parent $dest
+if (-not (Test-Path -LiteralPath $dir)) { New-Item -ItemType Directory -Path $dir | Out-Null }
 [IO.File]::WriteAllText($dest, $html, $utf8)
 "Fichier reconstruit : $Out ({0:N0} Ko)" -f ((Get-Item -LiteralPath $dest).Length / 1KB)
+}
+Build-Page "index.html" $Out
+# page du téléphone (à mettre en ligne) : dossier telephone/
+Build-Page "telephone/index.html" "telephone/index.html"
+[IO.File]::WriteAllText((Join-Path $root "telephone/sw.js"), (Read-Src "telephone/sw.js"), $utf8)

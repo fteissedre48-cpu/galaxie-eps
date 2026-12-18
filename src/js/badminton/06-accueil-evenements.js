@@ -243,6 +243,7 @@ $("#btnAddPlayer").addEventListener("click", () => {
   S.players.push({id:uid(), nom:"NOUVEAU", prenom:"", sexe:"", naissance:"", classe:"", init:min - (Number(S.settings.initStep)||1), active:true});
   save(); renderProf(); const inputs = $$("#tblPlayers input[data-f=nom]"); const last = inputs.find(i => i.value === "NOUVEAU"); if(last){ last.focus(); last.select(); }
 });
+document.querySelector(".resetpts").addEventListener("click", e => { const b = e.target.closest("[data-reset]"); if(!b) return; const v = b.dataset.reset === "" ? $("#resetVal").value : b.dataset.reset; withPin(() => resetAll(v)); });
 $("#initTop").addEventListener("change", e => { S.settings.initTop = Number(e.target.value)||0; save(); });
 $("#initStep").addEventListener("change", e => { S.settings.initStep = Number(e.target.value)||0; save(); });
 $("#btnReinit").addEventListener("click", () => {

@@ -28,3 +28,26 @@
 .cpop{position:fixed;inset:0;z-index:60;background:rgba(10,20,50,.6);display:grid;place-items:center;padding:16px}.cpop-b{background:var(--panel);color:var(--ink);border:5px solid #FFD43B;border-radius:24px;padding:26px 40px;text-align:center;max-width:560px;box-shadow:0 20px 60px rgba(0,0,0,.4);animation:cpopIn .45s cubic-bezier(.2,1.4,.5,1)}.cpop-k{font-family:var(--fd);font-weight:800;font-size:1.5rem;color:#B8860B}.cpop-i{font-size:6rem;line-height:1.1}.cpop-i sup{font-size:2.6rem}.cpop h2{font-size:2.2rem;margin:0}.cpop p{font-size:1.15rem;margin:6px 0}.cpop-n{font-family:var(--fd);font-weight:900;font-size:2rem;background:#FFD43B;color:#14213D;border-radius:12px;display:inline-block;padding:2px 18px;margin:4px 0}.cpop .btn{font-size:1.2rem;padding:10px 30px;margin-top:8px}@keyframes cpopIn{from{transform:scale(.4);opacity:0}}@media (prefers-reduced-motion:reduce){.cpop-b{animation:none}}
 .cdg{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,110px);gap:6px 8px;align-items:center}.cdg input{width:100%;box-sizing:border-box}
 .objp{overflow-x:hidden;box-sizing:border-box}.objp li>div{flex-wrap:wrap;gap:0 8px;line-height:1.2}.objp li>div span{margin-left:auto;white-space:nowrap}.objp .objh .x{flex:none}
+.qrw{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:18px;align-items:start}.qrbox .qrsvg{width:100%;max-height:74vh;display:block;border-radius:10px}.qrs{display:flex;flex-direction:column;gap:10px}.qrs .sumup small{font-size:.9rem;font-weight:500}.qrst{margin:0;padding-left:22px;line-height:1.6}.sheet.qrsheet{max-width:1000px}.qwarn{background:#FFF3BF;color:#5C3C00;border-radius:10px;padding:8px 12px;margin:6px 0}.qok{background:#D3F9D8;color:#1B5E2B;border-radius:10px;padding:10px 14px;font-weight:700;font-size:1.1rem}.qmenu{display:grid;gap:10px}.qmenu .btn{min-height:52px;font-size:1.05rem}#qrIn{width:100%;box-sizing:border-box;font:700 1.1rem/1.4 ui-monospace,Consolas,monospace;border:2px solid var(--court);border-radius:12px;padding:8px;background:var(--panel);color:var(--ink);resize:vertical}.qname{font-family:var(--fd);font-size:2rem;margin:8px 0}.lrow.odd{background:#FFF3BF;color:#5C3C00}@media (max-width:760px){.qrw{grid-template-columns:1fr}}
+.qdur{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.qdur .qb{font-size:1.05rem}
+/* v134 : liste d'élèves plus compacte et plus large, salle un peu plus étroite */
+.wg.salle{grid-template-columns:370px minmax(0,1fr)}
+@media (min-width:1600px){.wg.salle.hasobj{grid-template-columns:370px minmax(0,1fr) 290px}}
+.plist .items{gap:3px}
+.mrow{grid-template-columns:28px minmax(0,1fr) auto;gap:6px;padding:3px 8px 3px 4px;border-radius:9px}
+.mrow .pn{display:flex;flex-wrap:wrap;align-items:center;column-gap:6px;row-gap:0;min-width:0}
+.mrow .n{flex:0 1 auto;min-width:0;max-width:100%;font-size:14px;line-height:1.25}
+.mrow .bis{margin:0;gap:1px;flex:1 1 0;min-width:0;flex-wrap:nowrap;overflow:hidden}.mrow .bis .small{display:none}.mrow .bis .bi{font-size:15px}
+.mrow .mt{flex-basis:100%;font-size:10.5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrow .ipb{width:19px;height:19px;font-size:.82rem;margin-left:2px}
+.mrow .pt{font-size:19px}.mrow .pt small{font-size:9.5px;line-height:1.15}
+.rkn{font-size:1.05rem}.mrow.top1 .rkn,.mrow.top2 .rkn,.mrow.top3 .rkn{font-size:1.3rem}
+.mrow .pt{white-space:nowrap}.mrow .pt small:first-of-type{display:inline;margin-left:2px}.mrow .ipb{width:17px;height:17px}
+.mrow .pn:has(.bis .bi) .n{max-width:64%}
+/* v141 : badges visibles sur leur propre ligne, sous le nom */
+.mrow{padding:4px 8px 4px 4px}
+.mrow .n,.mrow .pn:has(.bis .bi) .n{flex:1 1 100%;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrow .bis{flex:1 1 100%;flex-wrap:wrap;overflow:visible;gap:1px 3px;align-items:center;line-height:1.15;margin:1px 0}
+.mrow .bis .bi{font-size:16px}.mrow .bis .bi sup{font-size:9px}.mrow .bis .bmore{font-size:11px;font-weight:800;color:var(--muted)}
+.mrow .bis:not(:has(.bi)){display:none}
+.mrow{padding:3px 8px 3px 4px}.mrow .bis{margin:0;line-height:1}.mrow .n{line-height:1.2}

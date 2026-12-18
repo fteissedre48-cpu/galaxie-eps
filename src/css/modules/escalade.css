@@ -605,3 +605,56 @@ details.box summary{font-weight:700;cursor:pointer}
 .tools-grid{display:grid;gap:10px}
 .tools-grid button{text-align:left;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);font-weight:700}
 .tools-grid button span{display:block;font-weight:400;color:var(--muted);font-size:.86rem}
+
+/* défis et objectifs (mêmes styles qu’en musculation) */
+.cline{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px 10px;margin-bottom:8px;white-space:nowrap}.cline .cl-t{overflow:hidden;text-overflow:ellipsis}.cline .bar,.objp .bar{flex:1;display:block;height:9px;min-width:40px;background:var(--line);border-radius:6px;overflow:hidden}.cline .bar i,.objp .bar i{display:block;height:100%;background:linear-gradient(90deg,#2E67C9,#11894A)}
+.objp{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;position:fixed;right:10px;top:118px;bottom:64px;width:290px;overflow:auto;z-index:18;box-shadow:0 12px 34px rgba(20,33,61,.35)}.objp .objh{display:flex;align-items:center;gap:8px;font-size:1.2rem}.objp .objh b{flex:1}.objp h4{margin:10px 0 4px}.objp ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}.objp li>div{display:flex;justify-content:space-between;gap:8px;font-size:.88rem;align-items:baseline}.objp li span strong{color:var(--court);white-space:nowrap}:host([data-th="dark"]) .objp li span strong{color:#8FB3FF}.objp li small{color:var(--muted);font-size:.74rem}.objp li.fin{font-size:.88rem;color:var(--top)}.objp li.own{background:color-mix(in srgb,#FFD43B 22%,var(--panel));border-radius:8px;padding:4px 6px}
+@media (min-width:1600px){.wallgrid.hasobj{grid-template-columns:330px minmax(0,1fr) 290px}.objp{position:sticky;top:118px;bottom:auto;right:auto;width:auto;max-height:calc(100vh - 130px);box-shadow:var(--shadow)}}
+@media (max-width:900px){.cline{flex-wrap:wrap;white-space:normal}}
+.cpop{position:fixed;inset:0;z-index:60;background:rgba(10,20,50,.6);display:grid;place-items:center;padding:16px}.cpop-b{background:var(--panel);color:var(--ink);border:5px solid #FFD43B;border-radius:24px;padding:26px 40px;text-align:center;max-width:560px;box-shadow:0 20px 60px rgba(0,0,0,.4);animation:cpopIn .45s cubic-bezier(.2,1.4,.5,1)}.cpop-k{font-family:var(--fd);font-weight:800;font-size:1.5rem;color:#B8860B}.cpop-i{font-size:6rem;line-height:1.1}.cpop-i sup{font-size:2.6rem}.cpop h2{font-size:2.2rem;margin:0}.cpop p{font-size:1.15rem;margin:6px 0}.cpop-n{font-family:var(--fd);font-weight:900;font-size:2rem;background:#FFD43B;color:#14213D;border-radius:12px;display:inline-block;padding:2px 18px;margin:4px 0}.cpop .btn{font-size:1.2rem;padding:10px 30px;margin-top:8px}@keyframes cpopIn{from{transform:scale(.4);opacity:0}}@media (prefers-reduced-motion:reduce){.cpop-b{animation:none}}
+.cdg{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,110px);gap:6px 8px;align-items:center}.cdg input{width:100%;box-sizing:border-box}
+.objp{overflow-x:hidden;box-sizing:border-box}.objp li>div{flex-wrap:wrap;gap:0 8px;line-height:1.2}.objp li>div span{margin-left:auto;white-space:nowrap}.objp .objh .x{flex:none}
+.g2{display:flex;gap:10px;margin-bottom:10px}.g2>*{flex:1 1 0;min-width:0;margin:0!important}.g2 .cgoal{flex:0 1 40%}@media (max-width:1000px){.g2{flex-direction:column}}
+.objp li.bdo{display:flex;gap:8px;align-items:center}.objp li.bdo>div{display:block}.objp li.bdo small{display:block}.objp li.bdo svg{flex:none;width:28px;height:28px}
+@media (min-width:1600px){main:has(.hasobj){max-width:1800px}}
+.obar{flex:1;display:block;height:9px;min-width:40px;background:var(--line);border-radius:6px;overflow:hidden}.obar i{display:block;height:100%;background:linear-gradient(90deg,#2E67C9,#11894A)}
+.modebtn.on.g{border-color:#7048E8;background:color-mix(in srgb,#7048E8 12%,var(--panel))}.modetag.magique{background:#7048E8}.modesel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+/* v139 : liste d'élèves compacte (2 lignes) et un peu plus large, toutes les infos gardées */
+.wallgrid{grid-template-columns:370px minmax(0,1fr)}
+@media (min-width:1600px){.wallgrid.hasobj{grid-template-columns:370px minmax(0,1fr) 290px}}
+.plist .items{gap:3px}
+.mrow{grid-template-columns:30px minmax(0,1fr) auto auto!important;gap:5px;padding:2px 7px 2px 0}
+.mrow .rk{font-size:18px}.mrow.p1 .rk{font-size:21px}.mrow.p2 .rk{font-size:20px}.mrow.p3 .rk{font-size:19px}.mrow .rk .mv{font-size:9px;margin-top:0}
+.mrow .pn{flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:5px;row-gap:0}
+.mrow .n{flex:1 1 0;min-width:0;font-size:14px;line-height:1.25}
+.mrow .ic{flex:0 1 auto;max-width:55%;overflow:hidden;white-space:nowrap;line-height:1}
+.mrow .ic .lvl{font-size:15px}.mrow .ic .bdg{width:16px;height:16px}.mrow .ic .medal{width:13px;height:17px}
+.mrow .mt{flex-basis:100%;font-size:10.5px;line-height:1.3}
+.mrow .ipb{width:17px;height:17px;font-size:.8rem;margin-left:2px}
+.mrow .exob{padding:3px 7px;font-size:.72rem}
+.mrow .pt{font-size:19px;white-space:nowrap}.mrow .pt small{display:inline;margin-left:2px}
+/* v141 : niveau, médailles et badges visibles sur leur propre ligne, sous le nom */
+.mrow{padding:4px 7px 4px 0}
+.mrow .n{flex:1 1 100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrow .ic{flex:1 1 100%;max-width:none;overflow:visible;white-space:normal;display:flex;flex-wrap:wrap;align-items:center;gap:1px 3px;line-height:1.15;margin:1px 0}
+.mrow .ic .bdgw{font-size:16px}
+.mrow .ic:empty{display:none}
+.mrow{padding:3px 7px 3px 0}.mrow .ic{margin:0;line-height:1}.mrow .n{line-height:1.2}
+.mrow .ic .bdgw{font-size:15px;line-height:1;padding:0}
+/* v144 : encart « Grimpeur » compact pour garder le mur visible sans molette */
+.climber{gap:6px 14px;padding:6px 12px;margin-bottom:8px}
+.climber .kb-who>.small{display:none}
+.climber .who{font-size:clamp(1.7rem,2.4vw,2.2rem)}
+.climber .kb-line{gap:10px;min-height:0}
+.climber .k-permit{gap:8px}.climber .pico-big svg{width:26px;height:28px}.climber .confbox{padding:3px 8px;min-height:0}
+.climber .defis{margin-top:4px;gap:8px}
+.climber .lvlbox{padding:2px 8px}.climber .lvlbox .lvl-emo{font-size:22px}
+.climber .kpis{gap:2px 14px}.climber .kpi b{font-size:19px;line-height:1.1}.climber .kpi span{font-size:10.5px;line-height:1.1}
+.climber .vfiche{padding:6px 12px;font-size:.88rem;min-height:0}
+.wallbar{margin:6px 0;flex-wrap:nowrap}.wallbar>.small.muted{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wallbar .wallpick{flex:0 0 auto;margin-left:auto}
+.climber .kpis{flex:1 1 auto;gap:2px 16px;align-items:baseline}.climber .kpi{display:flex;align-items:baseline;gap:4px;min-width:0}.climber .kpi b{font-size:17px}.climber .kpi span{font-size:11px;white-space:nowrap}
+.climber .defis{margin-top:3px}.climber .lvlbox{min-height:0}.climber .dchip{padding:2px 8px}
+.wallbar .seg{flex:0 0 auto}.wallbar .seg button{white-space:nowrap}
+.climber{position:relative}.climber .kb-line{padding-right:150px}
+.climber .btn.vfiche{position:absolute;top:8px;right:12px;padding:5px 12px!important;min-height:0!important;font-size:.85rem}
+.climber .lvlbox{padding:1px 8px}.climber .lvlbox b{font-size:13px}.climber .lvlbox .small{font-size:10.5px}.climber .lvlbox .xpbar{margin:2px 0}
