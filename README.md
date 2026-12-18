@@ -140,3 +140,7 @@ Badminton : les médailles gagnées dans la séance (à côté du nom, dans le c
 ## v147
 
 Escalade : bonus de points relevés à +80 % en tête (`leadBonus`) et +20 % en moulinette avec nœud magique (`magBonus`). Les classes qui avaient encore les anciennes valeurs par défaut (30 % et 15 %) passent aux nouvelles une fois (`bonusV:2`) ; un réglage modifié par l’enseignant est gardé.
+
+## v148
+
+Escalade : bonus en tête ramené à +50 % (`leadBonus`, migration `bonusV:3` : 30 ou 80 → 50, un autre réglage est gardé). Points d’une voie non terminée selon la hauteur (`partF`) : 1/4 → 10 %, moitié → 30 %, 3/4 → 50 %, jusqu’à 70 % juste sous le sommet ; le top donne 100 %. Avant : moitié des points × hauteur. Les points étant recalculés, l’historique suit le nouveau barème.
