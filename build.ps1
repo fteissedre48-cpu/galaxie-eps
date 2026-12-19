@@ -1,6 +1,7 @@
 ﻿# Reconstruit le fichier unique Galaxie_EPS_SC.html à partir du dossier src/.
 #   - <!--@include chemin--> (seul sur sa ligne) est remplacé par le contenu du fichier src/chemin
 #   - "@css:chemin" (dans le JavaScript) est remplacé par le fichier src/css/chemin, en chaîne JS
+#   - "@raw:chemin" (dans le JavaScript) est remplacé par le fichier src/chemin, en chaîne JS
 #   - @asset:chemin est remplacé par l'image src/assets/chemin encodée en data: URI (base64)
 # Utilisation : clic droit > « Exécuter avec PowerShell », ou double-clic sur build.cmd.
 param([string]$Out = "Galaxie_EPS_SC.html")
@@ -30,6 +31,10 @@ $html = Expand-Includes (Read-Src $page) 0
 # "@css:chemin" dans le JavaScript : remplacé par le contenu de src/css/chemin, sous forme de chaîne JS
 $html = [regex]::Replace($html, '"@css:([A-Za-z0-9_./-]+)"', {
   param($m) (Read-Src ("css/" + $m.Groups[1].Value)) | ConvertTo-Json -Compress
+})
+# "@raw:chemin" dans le JavaScript : remplacé par le contenu de src/chemin (page HTML intégrée), sous forme de chaîne JS
+$html = [regex]::Replace($html, '"@raw:([A-Za-z0-9_./-]+)"', {
+  param($m) (Read-Src $m.Groups[1].Value) | ConvertTo-Json -Compress
 })
 $html =[regex]::Replace($html, '@asset:([A-Za-z0-9_./-]+)', {
   param($m)

@@ -1,0 +1,12 @@
+/* Gestion EPI : bloc en bas de la colonne « Choisir l'activité » et vue plein écran */
+#homeActions>.epi-blk{grid-column:2}
+#homeActions>h2.epi-blk{margin:10px 0 0!important;font-size:20px!important}
+#homeActions>h2.epi-blk::before{background:#FFE8CC;color:#7A3E00;font-size:18px}
+#homeActions .ha.epi-blk{border-left:8px solid #E8590C!important;min-height:72px}
+#homeActions .ha.epi-blk b{font-size:22px!important}
+.epi-view{position:fixed;inset:0;z-index:2147483002;display:flex;flex-direction:column;background:#fff}
+.epi-bar{display:flex;align-items:center;gap:14px;padding:8px 12px;background:#1E4F8F;color:#fff;font-size:16px}
+.epi-back{border:0;border-radius:999px;padding:8px 16px;background:#F2BE22;color:#14213D;font-weight:800;font-size:15px;cursor:pointer}
+.epi-back:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.epi-frame{flex:1;width:100%;border:0}
+body.epiopen{overflow:hidden}

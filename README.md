@@ -17,12 +17,14 @@ Le code est rangé dans le dossier `src/` :
 | `src/index.html` | la page (structure HTML) et la liste des morceaux à assembler |
 | `src/css/` | les styles : `main.css` (base), `accueil.css`, `apparence.css` (thèmes clair/sombre, contrastes), `modules/` (escalade, musculation, acrosport)… |
 | `src/js/` | le code : `badminton/` (8 fichiers), `escalade.js`, `musculation.js`, `acrosport.js`, `stockage.js`, `accessibilite.js`… |
+| `src/epi/` | le logiciel EPI escalade Sacré-Cœur (copie de `EPI_Escalade.html`, dépôt `epi-escalade-SC`), intégré tel quel |
 | `src/assets/` | les images (mur d'escalade, figures d'acrosport) et les polices Barlow |
 
 Après une modification, reconstruire le fichier unique :
 
 - double-cliquer sur **`build.cmd`**, ou
 - dans PowerShell : `.\build.ps1`
+- sous Linux, Mac ou dans une session Claude dans le cloud : `python3 build.py` (même résultat)
 
 Le script assemble tout dans `Galaxie_EPS_SC.html` (images et polices comprises).
 
@@ -144,3 +146,9 @@ Escalade : bonus de points relevés à +80 % en tête (`leadBonus`) et +20 % en 
 ## v148
 
 Escalade : bonus en tête ramené à +50 % (`leadBonus`, migration `bonusV:3` : 30 ou 80 → 50, un autre réglage est gardé). Points d’une voie non terminée selon la hauteur (`partF`) : 1/4 → 10 %, moitié → 30 %, 3/4 → 50 %, jusqu’à 70 % juste sous le sommet ; le top donne 100 %. Avant : moitié des points × hauteur. Les points étant recalculés, l’historique suit le nouveau barème.
+
+## v149
+
+Accueil : en bas de la colonne « Choisir l’activité », un bloc **Gestion EPI** avec le bouton « EPI escalade Sacré-Cœur ». Il demande le code enseignant, puis ouvre le logiciel EPI en plein écran (bouton « ← Retour à Galaxie EPS » en haut). Le logiciel EPI est intégré tel quel (`src/epi/EPI_Escalade.html`, inséré par `"@raw:…"` dans `src/js/epi.js`) et garde ses propres données (clé `epi_escalade_sc_v1` du navigateur) et son propre bouton « Sauvegarder » : elles ne sont pas dans le fichier .json de Galaxie. Pour mettre à jour l’EPI, remplacer `src/epi/EPI_Escalade.html` puis reconstruire.
+
+Nouveau script `build.py` : reconstruit le fichier sans Windows (résultat identique à `build.ps1`).

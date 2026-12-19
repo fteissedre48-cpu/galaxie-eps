@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EPI Escalade – Sacré-Cœur</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#1c2430;--mute:#6b7685;--line:#e2e6eb;--ok:#1f9d55;--okbg:#e6f6ec;--warn:#d97706;--warnbg:#fff4e0;--bad:#d1343b;--badbg:#fde8e8;--pri:#1d5fbf;--pribg:#e7effb;--gray:#9aa3ad}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:1200px;margin:0 auto;padding:20px}
+h2{font-size:20px;margin:6px 0 14px}
+h3{font-size:16px;margin:18px 0 8px}
+label{font-size:12px;color:var(--mute);display:block}
+input,select,textarea{width:100%;font:inherit;padding:7px 9px;border:1px solid #c9d0d8;border-radius:6px;background:#fff;color:var(--ink)}
+textarea{min-height:70px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--mute);font-weight:600}
+mark{background:#ffe27a;color:inherit;border-radius:3px;padding:0 1px}
+summary{cursor:pointer}
+[hidden]{display:none!important}
+
+/* en-tête + onglets */
+.top-wrap{position:sticky;top:0;z-index:5;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+header{background:#18324f;color:#fff;padding:10px 20px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+header h1{font-size:18px;margin:0;font-weight:600;flex:1;min-width:220px;cursor:pointer}
+header h1 small{display:block;font-weight:400;opacity:.7;font-size:12px}
+header .btn.add{background:#ffb020;border-color:#ffb020;color:#1c2430;font-weight:700;border-radius:20px}
+.search{position:relative;flex:0 1 300px}
+.search input{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;padding:8px 12px 8px 34px;border-radius:20px}
+.search input::placeholder{color:#b9cbe2}
+.search svg{position:absolute;left:10px;top:9px;width:18px;height:18px;color:#b9cbe2}
+.tabs{background:#fff;display:flex;justify-content:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tabs button{background:#f3f5f8;border:2px solid transparent;border-radius:14px;padding:14px 16px;font:inherit;font-size:19px;font-weight:700;color:#374151;cursor:pointer;display:flex;align-items:center;gap:12px;white-space:nowrap}
+.tabs button:hover{color:var(--pri);background:var(--pribg);border-color:#bcd3f3}
+.tabs button.on{color:#fff;background:var(--pri);border-color:var(--pri);box-shadow:0 4px 12px rgba(29,95,191,.3)}
+.tabs .savetab{background:var(--okbg);color:#14663a}
+.tabs .savetab:hover{background:var(--ok);color:#fff;border-color:var(--ok)}
+.tabs .ti{font-size:28px}
+.tabs .cnt{background:var(--bad);color:#fff;border-radius:10px;font-size:11px;padding:1px 7px}
+.tabs button.on .cnt{background:#fff;color:var(--bad)}
+.tabs .cnt:empty{display:none}
+#crumb{max-width:1200px;margin:0 auto;padding:14px 20px 0;font-size:14px;color:var(--mute);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#crumb:empty{display:none}
+#crumb a{color:var(--pri);cursor:pointer;font-weight:600}
+#crumb a:hover{text-decoration:underline}
+#crumb .back{background:#fff;border:1px solid #c9d0d8;border-radius:20px;padding:5px 12px;margin-right:6px;cursor:pointer;font:inherit;font-size:14px;font-weight:600;color:var(--ink)}
+#crumb .back:hover{background:#f2f4f7}
+
+/* génériques */
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+.muted{color:var(--mute)}
+.mono{font-family:Consolas,monospace}
+.small{font-size:13px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 14px}
+.note{background:#fffbea;border:1px solid #f1e3a6;border-radius:8px;padding:10px 12px;font-size:14px;white-space:pre-wrap}
+.pill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:12px;font-weight:600;white-space:nowrap}
+.p-ok{background:var(--okbg);color:var(--ok)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-bad{background:var(--badbg);color:var(--bad)}.p-mute{background:#eef0f3;color:var(--mute)}.p-pri{background:var(--pribg);color:var(--pri)}
+.btn{background:#fff;border:1px solid #c9d0d8;border-radius:7px;padding:7px 13px;font:inherit;cursor:pointer;color:var(--ink)}
+.btn:hover{background:#f2f4f7}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}.btn.pri:hover{background:#174f9f}
+.btn.big{padding:11px 18px;font-size:16px;font-weight:600}
+.btn.sm{padding:4px 9px;font-size:13px}
+.btn.danger{color:var(--bad);border-color:#efb9bb}
+.ico{width:26px;height:26px;flex:none}
+.ibox{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex:none;color:#fff}
+.ibox .ico{width:32px;height:32px}
+.ibox.sm{width:36px;height:36px;border-radius:10px}.ibox.sm .ico{width:22px;height:22px}
+ul.todo{list-style:none;padding:0;margin:10px 0 0}
+.todo li{display:flex;gap:10px;align-items:center;padding:8px 10px;margin:6px 0;border-radius:8px;background:#fafbfc;border:1px solid var(--line)}
+.alert-item{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);align-items:center}
+
+/* tableau de bord */
+.hero{background:linear-gradient(120deg,#18324f 0%,#1d5fbf 60%,#2d8fd5 100%);color:#fff;border-radius:16px;padding:22px 24px;display:flex;gap:24px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+.hero h2{margin:0;font-size:24px}
+.hero p{margin:4px 0 12px;opacity:.85}
+.hero .btn{border:0;font-weight:600}
+.hero .btn.w{background:#fff;color:#18324f}.hero .btn.g{background:rgba(255,255,255,.16);color:#fff}
+.hero-txt{flex:1;min-width:260px}
+.ring{width:120px;height:120px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
+.ring div{width:92px;height:92px;border-radius:50%;background:#1f4f93;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.ring b{font-size:28px}.ring span{font-size:11px;opacity:.85}
+.kpi2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:18px}
+.k{border-radius:14px;padding:14px 16px;display:flex;gap:12px;align-items:center;cursor:pointer;transition:transform .1s}
+.k:hover{transform:translateY(-2px)}
+.k b{font-size:30px;line-height:1;display:block}.k span{font-size:13px}.k .em{font-size:26px}
+.k.bad{background:var(--badbg);color:#9b1c22}.k.warn{background:var(--warnbg);color:#8a4b00}.k.ok{background:var(--okbg);color:#14663a}
+.qlots{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+.ql{display:flex;gap:8px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;cursor:pointer;font-size:13px;line-height:1.25}
+.ql:hover{border-color:var(--pri);box-shadow:0 2px 8px rgba(29,95,191,.12)}
+.ql .sd{width:9px;height:9px;border-radius:50%;flex:none;margin-left:auto}
+
+/* liste des lots */
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.chip{border:1px solid #c9d0d8;background:#fff;border-radius:20px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}
+.chip.on{background:#18324f;border-color:#18324f;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.lot2{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;display:flex;flex-direction:column;gap:9px;position:relative;transition:box-shadow .15s,transform .1s}
+.lot2:hover{box-shadow:0 6px 20px rgba(20,40,70,.12);transform:translateY(-2px)}
+.lot2.off{opacity:.55}
+.lot2 .top{display:flex;gap:12px;align-items:center}
+.lot2 h4{margin:0;font-size:16px}
+.lot2 .sub{color:var(--mute);font-size:13px}
+.lot2 .st-badge{position:absolute;top:12px;right:12px;display:flex;gap:6px;align-items:center}
+.lot2 .del{opacity:0;transition:opacity .15s;padding:2px 6px;font-size:12px}
+.lot2:hover .del{opacity:1}
+.lot2 .facts{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:13px}
+.lot2 .facts div{background:#f6f8fa;border-radius:8px;padding:6px 8px}
+.lot2 .facts small{display:block;color:var(--mute);font-size:11px}
+.rebut-box{background:var(--badbg);color:var(--bad);border:1px solid #f5c2c4;border-radius:8px;padding:6px 10px;font-size:13px;font-weight:600}
+.rebut-box b{font-size:16px;margin-left:4px}
+.rebut-box.warn{background:var(--warnbg);color:var(--warn);border-color:#f6d9a8}
+.bar{height:7px;background:#eef0f3;border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:4px}
+.mini{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
+
+/* recherche */
+.res{display:flex;gap:12px;align-items:center;padding:10px;border-bottom:1px solid var(--line);cursor:pointer}
+.res:hover{background:#f7f9fb}
+
+/* contrôle */
+.ctl-bar{position:sticky;top:var(--topH,112px);background:var(--bg);padding:10px 0;z-index:3;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ctl-piece{display:flex;align-items:center;gap:8px;padding:6px 8px;border-bottom:1px solid var(--line)}
+.ctl-piece.hit{background:#fff8d6}
+.ctl-piece .sn{font-family:Consolas,monospace;font-size:14px;flex:1;min-width:160px}
+.st{border:2px solid #d4d9df;background:#fff;border-radius:8px;padding:7px 12px;font:inherit;font-weight:600;cursor:pointer;min-width:92px}
+.st.ok.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.st.su.on{background:var(--warn);border-color:var(--warn);color:#fff}
+.st.re.on{background:var(--bad);border-color:var(--bad);color:#fff}
+.st.ab.on{background:#5b6573;border-color:#5b6573;color:#fff}
+.ctl-search{flex-basis:100%;display:flex;gap:10px;align-items:center}
+.ctl-search .search{flex:1;max-width:420px}
+.ctl-search input{background:#fff;color:var(--ink);border:2px solid var(--pri);font-size:16px}
+.ctl-search svg{color:var(--mute)}
+.checklist label{font-size:14px;color:var(--ink);display:flex;gap:8px;align-items:flex-start;margin:4px 0}
+.checklist input{width:auto;margin-top:4px}
+
+/* fenêtres */
+.mask{position:fixed;inset:0;background:rgba(15,25,40,.45);display:flex;align-items:center;justify-content:center;z-index:20;padding:20px}
+.modal{background:#fff;border-radius:12px;max-width:640px;width:100%;max-height:85vh;overflow:auto;padding:20px 22px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.modal h2{margin-top:0}
+.cat-pick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0 12px}
+.cat-pick .chip{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:12px;font-size:12px}
+.added{font-family:Consolas,monospace;font-size:13px;max-height:140px;overflow:auto;background:#f6f8fa;border-radius:8px;padding:6px 10px;margin-top:8px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1c2430;color:#fff;padding:10px 18px;border-radius:8px;z-index:30}
+
+/* impression */
+#print{display:none}
+#print .kp{display:flex;gap:10px;margin:6px 0 10px}
+#print .kp div{border:1px solid #000;padding:4px 8px;flex:1}
+#print .kp b{font-size:16px;display:block}
+#print h2{font-size:13px;margin:12px 0 4px}
+@media print{
+  body{background:#fff}
+  .top-wrap,#crumb,main,.mask,.toast{display:none!important}
+  #print{display:block;font-size:11px}
+  #print table{border:1px solid #000}
+  #print th,#print td{border:1px solid #000;padding:3px 5px;color:#000}
+  #print h1{font-size:16px;text-align:center;border:2px solid #000;padding:4px;margin:0 0 8px}
+  .pb{page-break-after:always}
+}
+</style>
+</head>
+<body>
+<div class="top-wrap">
+  <header>
+    <h1 onclick="navTo('dash')" title="Retour au tableau de bord">🧗 EPI Escalade <small id="etab"></small></h1>
+    <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="N° de série (derniers chiffres)…" autocomplete="off"></div>
+    <button class="btn add" onclick="quickAdd()">+ Ajout rapide</button>
+  </header>
+  <nav id="nav" class="tabs">
+    <button data-v="dash"><span class="ti">🏠</span>Tableau de bord</button>
+    <button data-v="lots"><span class="ti">🧗</span>Mes lots <span class="cnt" id="cntLots"></span></button>
+    <button data-v="hist"><span class="ti">📋</span>Historique</button>
+    <button data-v="bilan"><span class="ti">🖨</span>Bilan</button>
+    <button data-v="param"><span class="ti">⚙️</span>Paramètres</button>
+    <button data-v="save" class="savetab" title="Enregistrer toutes les données dans un fichier .json (clé USB, OneDrive…)"><span class="ti">💾</span>Sauvegarder <span class="cnt" id="cntSave"></span></button>
+  </nav>
+</div>
+<div id="crumb"></div>
+<main id="app"></main>
+<div id="print"></div>
+
+<script>
+'use strict';
+/* =====================================================================
+   CONFIGURATION (seule partie qui diffère entre la version
+   « Sacré-Cœur » et la version vierge)
+   ===================================================================== */
+const CONFIG = {
+  key: 'epi_escalade_sc_v1',
+  etab: "Ensemble scolaire Sacré-Cœur – St Chély d'Apcher",
+  controleurs: ['Fabien Teissedre','Yvan Teissedre','Séverine Salles','Franck Malartre','Sébastien Béllanger'],
+  notice: 'Chemise dans placard escalade',
+  resetLabel: "Réinitialiser avec les fiches d'origine",
+  resetConfirm: "Effacer toutes les données et recharger les lots d'origine (scan des fiches) ?"
+};
+const SEED = [{"id": "L1", "numero": "1", "cat": "degaine", "type": "Mousqueton de dégaine", "fabricant": "PETZL", "modele": "Djinn Axess 12 cm", "ce": "CE0082", "nb": 30, "couleur": "Bleu", "emplacement": "Sur le mousqueton", "fab": "", "firstUse": "2019-11", "duree": null, "notes": "Fiche papier : durée « illimitée » (valable pour le mousqueton métal). ⚠ La sangle de la dégaine est limitée à 10 ans (lot 5 = sangles bleues ?). 31 n° relevés pour 30 pièces, 19H02060839023902 en double : à vérifier.", "notice": "Chemise dans placard escalade", "pieces": [{"id": "L1-1", "serie": "19H02060839024194", "etat": "service", "fab": ""}, {"id": "L1-2", "serie": "19H02060839024234", "etat": "service", "fab": ""}, {"id": "L1-3", "serie": "19H02060839023902", "etat": "service", "fab": ""}, {"id": "L1-4", "serie": "19H02060839024867", "etat": "service", "fab": ""}, {"id": "L1-5", "serie": "19H02060839024427", "etat": "service", "fab": ""}, {"id": "L1-6", "serie": "19H02060839024926", "etat": "service", "fab": ""}, {"id": "L1-7", "serie": "19H02060839023902", "etat": "service", "fab": ""}, {"id": "L1-8", "serie": "19H02060839023365", "etat": "service", "fab": ""}, {"id": "L1-9", "serie": "19H02060839024829", "etat": "service", "fab": ""}, {"id": "L1-10", "serie": "19H02060839024254", "etat": "service", "fab": ""}, {"id": "L1-11", "serie": "19H02060839024985", "etat": "service", "fab": ""}, {"id": "L1-12", "serie": "19H02060839023563", "etat": "service", "fab": ""}, {"id": "L1-13", "serie": "19H02060839023450", "etat": "service", "fab": ""}, {"id": "L1-14", "serie": "19H02060839024200", "etat": "service", "fab": ""}, {"id": "L1-15", "serie": "19H02060839024574", "etat": "service", "fab": ""}, {"id": "L1-16", "serie": "19H02060839023844", "etat": "service", "fab": ""}, {"id": "L1-17", "serie": "19H02060839024977", "etat": "service", "fab": ""}, {"id": "L1-18", "serie": "19H02060839023559", "etat": "service", "fab": ""}, {"id": "L1-19", "serie": "19H02060839023409", "etat": "service", "fab": ""}, {"id": "L1-20", "serie": "19H02060839024077", "etat": "service", "fab": ""}, {"id": "L1-21", "serie": "19H02060839024273", "etat": "service", "fab": ""}, {"id": "L1-22", "serie": "19H02060839024572", "etat": "service", "fab": ""}, {"id": "L1-23", "serie": "19H02060839023917", "etat": "service", "fab": ""}, {"id": "L1-24", "serie": "19H02060839024602", "etat": "service", "fab": ""}, {"id": "L1-25", "serie": "19H02060839023923", "etat": "service", "fab": ""}, {"id": "L1-26", "serie": "19H02060839024511", "etat": "service", "fab": ""}, {"id": "L1-27", "serie": "19H02060839024252", "etat": "service", "fab": ""}, {"id": "L1-28", "serie": "19H02060839024207", "etat": "service", "fab": ""}, {"id": "L1-29", "serie": "19H02060839024796", "etat": "service", "fab": ""}, {"id": "L1-30", "serie": "19H02060839024881", "etat": "service", "fab": ""}, {"id": "L1-31", "serie": "19H02060839023532", "etat": "service", "fab": ""}], "rebut": ""}, {"id": "L2", "numero": "2", "cat": "degaine", "type": "Mousqueton de dégaine", "fabricant": "PETZL", "modele": "Djinn Axess 12 cm", "ce": "", "nb": 60, "couleur": "Gris", "emplacement": "Sur le mousqueton", "fab": "", "firstUse": "2019-11", "duree": null, "notes": "62 n° relevés pour 60 pièces (2 doublons : …158202 et …158892). ⚠ Aucune fiche pour les sangles de ces dégaines grises : elles ont pourtant une durée de vie de 10 ans.", "notice": "Chemise dans placard escalade", "pieces": [{"id": "L2-1", "serie": "19G0205070458", "etat": "service", "fab": ""}, {"id": "L2-2", "serie": "19G0205070096", "etat": "service", "fab": ""}, {"id": "L2-3", "serie": "19G0205070224", "etat": "service", "fab": ""}, {"id": "L2-4", "serie": "19G0205070064", "etat": "service", "fab": ""}, {"id": "L2-5", "serie": "19G0205070205", "etat": "service", "fab": ""}, {"id": "L2-6", "serie": "19G0205070043", "etat": "service", "fab": ""}, {"id": "L2-7", "serie": "19G0205070047", "etat": "service", "fab": ""}, {"id": "L2-8", "serie": "19G0205070066", "etat": "service", "fab": ""}, {"id": "L2-9", "serie": "19G0205070127", "etat": "service", "fab": ""}, {"id": "L2-10", "serie": "19G0205070123", "etat": "service", "fab": ""}, {"id": "L2-11", "serie": "19G0205070832", "etat": "service", "fab": ""}, {"id": "L2-12", "serie": "19G0205070512", "etat": "service", "fab": ""}, {"id": "L2-13", "serie": "19G0205069396", "etat": "service", "fab": ""}, {"id": "L2-14", "serie": "19G0205070521", "etat": "service", "fab": ""}, {"id": "L2-15", "serie": "19G0205070264", "etat": "service", "fab": ""}, {"id": "L2-16", "serie": "19G0205070128", "etat": "service", "fab": ""}, {"id": "L2-17", "serie": "19G0205069386", "etat": "service", "fab": ""}, {"id": "L2-18", "serie": "19G0200498337", "etat": "service", "fab": ""}, {"id": "L2-19", "serie": "19G0200499273", "etat": "service", "fab": ""}, {"id": "L2-20", "serie": "19G0200158934", "etat": "service", "fab": ""}, {"id": "L2-21", "serie": "19G0200500751", "etat": "service", "fab": ""}, {"id": "L2-22", "serie": "19G0202610321", "etat": "service", "fab": ""}, {"id": "L2-23", "serie": "19G0200500749", "etat": "service", "fab": ""}, {"id": "L2-24", "serie": "19G0200498514", "etat": "service", "fab": ""}, {"id": "L2-25", "serie": "19G0200500528", "etat": "service", "fab": ""}, {"id": "L2-26", "serie": "19G0200498166", "etat": "service", "fab": ""}, {"id": "L2-27", "serie": "19G0200158202", "etat": "service", "fab": ""}, {"id": "L2-28", "serie": "19G0200158202", "etat": "service", "fab": ""}, {"id": "L2-29", "serie": "19G0200498116", "etat": "service", "fab": ""}, {"id": "L2-30", "serie": "19G0200500760", "etat": "service", "fab": ""}, {"id": "L2-31", "serie": "19G0200158333", "etat": "service", "fab": ""}, {"id": "L2-32", "serie": "19G0200498998", "etat": "service", "fab": ""}, {"id": "L2-33", "serie": "19F0199384942", "etat": "service", "fab": ""}, {"id": "L2-34", "serie": "19F0199384249", "etat": "service", "fab": ""}, {"id": "L2-35", "serie": "19F0199384114", "etat": "service", "fab": ""}, {"id": "L2-36", "serie": "19F0199384045", "etat": "service", "fab": ""}, {"id": "L2-37", "serie": "19F0199384133", "etat": "service", "fab": ""}, {"id": "L2-38", "serie": "19F0199384038", "etat": "service", "fab": ""}, {"id": "L2-39", "serie": "19F0199384040", "etat": "service", "fab": ""}, {"id": "L2-40", "serie": "19F0199383884", "etat": "service", "fab": ""}, {"id": "L2-41", "serie": "19F0199384994", "etat": "service", "fab": ""}, {"id": "L2-42", "serie": "19G0205070118", "etat": "service", "fab": ""}, {"id": "L2-43", "serie": "19G0205070502", "etat": "service", "fab": ""}, {"id": "L2-44", "serie": "19G0205070121", "etat": "service", "fab": ""}, {"id": "L2-45", "serie": "19G0205069265", "etat": "service", "fab": ""}, {"id": "L2-46", "serie": "19G0205070055", "etat": "service", "fab": ""}, {"id": "L2-47", "serie": "19G0205070097", "etat": "service", "fab": ""}, {"id": "L2-48", "serie": "19G0205070918", "etat": "service", "fab": ""}, {"id": "L2-49", "serie": "19G0205070892", "etat": "service", "fab": ""}, {"id": "L2-50", "serie": "19G0205070084", "etat": "service", "fab": ""}, {"id": "L2-51", "serie": "19G0205070179", "etat": "service", "fab": ""}, {"id": "L2-52", "serie": "19G0200500435", "etat": "service", "fab": ""}, {"id": "L2-53", "serie": "19G0200498889", "etat": "service", "fab": ""}, {"id": "L2-54", "serie": "19G0200500708", "etat": "service", "fab": ""}, {"id": "L2-55", "serie": "19G0200498510", "etat": "service", "fab": ""}, {"id": "L2-56", "serie": "19G0200500792", "etat": "service", "fab": ""}, {"id": "L2-57", "serie": "19G0200158892", "etat": "service", "fab": ""}, {"id": "L2-58", "serie": "19G0200158892", "etat": "service", "fab": ""}, {"id": "L2-59", "serie": "19G0200499999", "etat": "service", "fab": ""}, {"id": "L2-60", "serie": "19H0206618402", "etat": "service", "fab": ""}, {"id": "L2-61", "serie": "19H0206618496", "etat": "service", "fab": ""}, {"id": "L2-62", "serie": "19H0206618400", "etat": "service", "fab": ""}], "rebut": ""}, {"id": "L3", "numero": "3", "cat": "degaine", "type": "Mousqueton de dégaine", "fabricant": "PETZL", "modele": "Djinn Axess 12 cm", "ce": "CE0082", "nb": 30, "couleur": "Violet", "emplacement": "Sur le mousqueton", "fab": "", "firstUse": "2019-11", "duree": null, "notes": "Durée illimitée = mousqueton métal. La sangle violette est suivie dans le lot 4.", "notice": "Chemise dans placard escalade", "pieces": [{"id": "L3-1", "serie": "19F0199380682", "etat": "service", "fab": ""}, {"id": "L3-2", "serie": "19F0199380915", "etat": "service", "fab": ""}, {"id": "L3-3", "serie": "19F0199378631", "etat": "service", "fab": ""}, {"id": "L3-4", "serie": "19F0199378418", "etat": "service", "fab": ""}, {"id": "L3-5", "serie": "19F0199378729", "etat": "service", "fab": ""}, {"id": "L3-6", "serie": "19F0199378657", "etat": "service", "fab": ""}, {"id": "L3-7", "serie": "19F0199378687", "etat": "service", "fab": ""}, {"id": "L3-8", "serie": "19F0199378303", "etat": "service", "fab": ""}, {"id": "L3-9", "serie": "19F0199378522", "etat": "service", "fab": ""}, {"id": "L3-10", "serie": "19F0199380885", "etat": "service", "fab": ""}, {"id": "L3-11", "serie": "19F0199378285", "etat": "service", "fab": ""}, {"id": "L3-12", "serie": "19F0199378602", "etat": "service", "fab": ""}, {"id": "L3-13", "serie": "19F0199378728", "etat": "service", "fab": ""}, {"id": "L3-14", "serie": "19F0199378335", "etat": "service", "fab": ""}, {"id": "L3-15", "serie": "19F0199378674", "etat": "service", "fab": ""}, {"id": "L3-16", "serie": "19F0199378315", "etat": "service", "fab": ""}, {"id": "L3-17", "serie": "19F0199378643", "etat": "service", "fab": ""}, {"id": "L3-18", "serie": "19F0199378332", "etat": "service", "fab": ""}, {"id": "L3-19", "serie": "19F0199378678", "etat": "service", "fab": ""}, {"id": "L3-20", "serie": "19F0199378710", "etat": "service", "fab": ""}, {"id": "L3-21", "serie": "19G0201694103", "etat": "service", "fab": ""}, {"id": "L3-22", "serie": "19G0201694045", "etat": "service", "fab": ""}, {"id": "L3-23", "serie": "19G0201694084", "etat": "service", "fab": ""}, {"id": "L3-24", "serie": "19G0201694164", "etat": "service", "fab": ""}, {"id": "L3-25", "serie": "19F0199378490", "etat": "service", "fab": ""}, {"id": "L3-26", "serie": "19F0199378661", "etat": "service", "fab": ""}, {"id": "L3-27", "serie": "19F0199378311", "etat": "service", "fab": ""}, {"id": "L3-28", "serie": "19F0199378175", "etat": "service", "fab": ""}, {"id": "L3-29", "serie": "19F0199378451", "etat": "service", "fab": ""}, {"id": "L3-30", "serie": "19F0199378463", "etat": "service", "fab": ""}], "rebut": ""}, {"id": "L4", "numero": "4", "cat": "sangle", "type": "Sangle de dégaine 12 cm", "fabricant": "PETZL", "modele": "Djinn Axess 12 cm", "ce": "", "nb": 30, "couleur": "Violet", "emplacement": "Étiquette blanche sur la sangle", "fab": "2019-03", "firstUse": "2019-11", "duree": 10, "notes": "Textile : 10 ans à partir de la date de fabrication (03/2019) selon Petzl.", "notice": "Chemise dans placard escalade", "pieces": [{"id": "L4-1", "serie": "03/19-19077GJ4894", "etat": "service", "fab": ""}, {"id": "L4-2", "serie": "03/19-19077GJ4857", "etat": "service", "fab": ""}, {"id": "L4-3", "serie": "03/19-19077GJ4907", "etat": "service", "fab": ""}, {"id": "L4-4", "serie": "03/19-19077GJ4693", "etat": "service", "fab": ""}, {"id": "L4-5", "serie": "03/19-19077GJ4658", "etat": "service", "fab": ""}, {"id": "L4-6", "serie": "03/19-19077GJ4755", "etat": "service", "fab": ""}, {"id": "L4-7", "serie": "03/19-19077GJ4635", "etat": "service", "fab": ""}, {"id": "L4-8", "serie": "03/19-19077GJ4632", "etat": "service", "fab": ""}, {"id": "L4-9", "serie": "03/19-19077GJ4822", "etat": "service", "fab": ""}, {"id": "L4-10", "serie": "03/19-19077GJ4817", "etat": "service", "fab": ""}, {"id": "L4-11", "serie": "03/19-19077GJ4864", "etat": "service", "fab": ""}, {"id": "L4-12", "serie": "03/19-19077GJ4641", "etat": "service", "fab": ""}, {"id": "L4-13", "serie": "03/19-19077GJ4893", "etat": "service", "fab": ""}, {"id": "L4-14", "serie": "03/19-19077GJ4620", "etat": "service", "fab": ""}, {"id": "L4-15", "serie": "03/19-19077GJ4749", "etat": "service", "fab": ""}, {"id": "L4-16", "serie": "03/19-19077GJ4686", "etat": "service", "fab": ""}, {"id": "L4-17", "serie": "03/19-19077GJ4764", "etat": "service", "fab": ""}, {"id": "L4-18", "serie": "03/19-19077GJ4787", "etat": "service", "fab": ""}, {"id": "L4-19", "serie": "03/19-19077GJ4647", "etat": "service", "fab": ""}, {"id": "L4-20", "serie": "03/19-19077GJ4715", "etat": "service", "fab": ""}, {"id": "L4-21", "serie": "03/19-19077GJ4906", "etat": "service", "fab": ""}, {"id": "L4-22", "serie": "03/19-19077GJ4669", "etat": "service", "fab": ""}, {"id": "L4-23", "serie": "03/19-19077GJ3895", "etat": "service", "fab": ""}, {"id": "L4-24", "serie": "03/19-19077GJ4757", "etat": "service", "fab": ""}, {"id": "L4-25", "serie": "03/19-19077GJ4750", "etat": "service", "fab": ""}, {"id": "L4-26", "serie": "03/19-19077GJ4835", "etat": "service", "fab": ""}, {"id": "L4-27", "serie": "03/19-19077GJ4671", "etat": "service", "fab": ""}, {"id": "L4-28", "serie": "03/19-19077GJ4716", "etat": "service", "fab": ""}, {"id": "L4-29", "serie": "03/19-19077GJ4792", "etat": "service", "fab": ""}, {"id": "L4-30", "serie": "03/19-19077GJ4737", "etat": "service", "fab": ""}], "rebut": ""}, {"id": "L5", "numero": "5", "cat": "sangle", "type": "Sangle de dégaine 12 cm", "fabricant": "PETZL", "modele": "Djinn Axess 12 cm", "ce": "", "nb": 30, "couleur": "Bleu", "emplacement": "Étiquette blanche sur la sangle", "fab": "2019-04", "firstUse": "2019-11", "duree": 10, "notes": "Textile : 10 ans à partir de la date de fabrication (04/2019). ⚠ Le n° 5 est aussi utilisé sur la fiche de la corde Beal.", "notice": "Chemise dans placard escalade", "pieces": [{"id": "L5-1", "serie": "04/19-19113GX3682", "etat": "service", "fab": ""}, {"id": "L5-2", "serie": "04/19-19107GB3868", "etat": "service", "fab": ""}, {"id": "L5-3", "serie": "04/19-19107GB3842", "etat": "service", "fab": ""}, {"id": "L5-4", "serie": "04/19-19107GB3752", "etat": "service", "fab": ""}, {"id": "L5-5", "serie": "04/19-19107GB3902", "etat": "service", "fab": ""}, {"id": "L5-6", "serie": "04/19-19107GB3877", "etat": "service", "fab": ""}, {"id": "L5-7", "serie": "04/19-19107GB3876", "etat": "service", "fab": ""}, {"id": "L5-8", "serie": "04/19-19107GB3915", "etat": "service", "fab": ""}, {"id": "L5-9", "serie": "04/19-19107GB3891", "etat": "service", "fab": ""}, {"id": "L5-10", "serie": "04/19-19107GB3917", "etat": "service", "fab": ""}, {"id": "L5-11", "serie": "04/19-19107GB3867", "etat": "service", "fab": ""}, {"id": "L5-12", "serie": "04/19-19107GB3794", "etat": "service", "fab": ""}, {"id": "L5-13", "serie": "04/19-19107GB3759", "etat": "service", "fab": ""}, {"id": "L5-14", "serie": "04/19-19107GB3289", "etat": "service", "fab": ""}, {"id": "L5-15", "serie": "04/19-19107GB3767", "etat": "service", "fab": ""}, {"id": "L5-16", "serie": "04/19-19107GB3756", "etat": "service", "fab": ""}, {"id": "L5-17", "serie": "04/19-19107GB3918", "etat": "service", "fab": ""}, {"id": "L5-18", "serie": "04/19-19107GB3898", "etat": "service", "fab": ""}, {"id": "L5-19", "serie": "04/19-19107GB3873", "etat": "service", "fab": ""}, {"id": "L5-20", "serie": "04/19-19107GB3887", "etat": "service", "fab": ""}, {"id": "L5-21", "serie": "04/19-19107GB3758", "etat": "service", "fab": ""}, {"id": "L5-22", "serie": "04/19-19107GB3791", "etat": "service", "fab": ""}, {"id": "L5-23", "serie": "04/19-19107GB3793", "etat": "service", "fab": ""}, {"id": "L5-24", "serie": "04/19-19107GB3911", "etat": "service", "fab": ""}, {"id": "L5-25", "serie": "04/19-19107GB3879", "etat": "service", "fab": ""}, {"id": "L5-26", "serie": "04/19-19107GB3896", "etat": "service", "fab": ""}, {"id": "L5-27", "serie": "04/19-19107GB3841", "etat": "service", "fab": ""}, {"id": "L5-28", "serie": "04/19-19107GB3820", "etat": "service", "fab": ""}, {"id": "L5-29", "serie": "04/19-19107GB3878", "etat": "service", "fab": ""}, {"id": "L5-30", "serie": "04/19-19107GB3866", "etat": "service", "fab": ""}], "rebut": ""}, {"id": "L6", "numero": "6", "cat": "assureur", "type": "Assureur descendeur", "fabricant": "PETZL", "modele": "Reverso", "ce": "", "nb": 15, "couleur": "Orangé (rouille)", "emplacement": "", "fab": "", "firstUse": "2019-11", "duree": null, "notes": "Métal : durée illimitée, rebut selon usure (gorge creusée par la corde, arête vive).", "notice": "Chemise dans placard escalade", "pieces": [{"id": "L6-1", "serie": "19178QA0190", "etat": "service", "fab": ""}, {"id": "L6-2", "serie": "19178QA0055", "etat": "service", "fab": ""}, {"id": "L6-3", "serie": "19178QA0098", "etat": "service", "fab": ""}, {"id": "L6-4", "serie": "19178QA0083", "etat": "service", "fab": ""}, {"id": "L6-5", "serie": "19178QA0150", "etat": "service", "fab": ""}, {"id": "L6-6", "serie": "19178QA0015", "etat": "service", "fab": ""}, {"id": "L6-7", "serie": "19178QA0016", "etat": "service", "fab": ""}, {"id": "L6-8", "serie": "19178QA0029", "etat": "service", "fab": ""}, {"id": "L6-9", "serie": "19178QA0120", "etat": "service", "fab": ""}, {"id": "L6-10", "serie": "19178QA0003", "etat": "service", "fab": ""}, {"id": "L6-11", "serie": "19178QA0182", "etat": "service", "fab": ""}, {"id": "L6-12", "serie": "19178QA0167", "etat": "service", "fab": ""}, {"id": "L6-13", "serie": "19178QA0204", "etat": "service", "fab": ""}, {"id": "L6-14", "serie": "19178QA0034", "etat": "service", "fab": ""}, {"id": "L6-15", "serie": "19178QA0210", "etat": "service", "fab": ""}], "rebut": ""}, {"id": "L7", "numero": "7", "cat": "mousqueton", "type": "Mousqueton à vis", "fabricant": "CAMP", "modele": "Standard", "ce": "CE0123", "nb": 15, "couleur": "Bleu", "emplacement": "Sur le mousqueton", "fab": "", "firstUse": "2019-11", "duree": null, "notes": "« 11836HMS210CK » ressemble à une référence de modèle plutôt qu'à un n° de série : à vérifier.", "notice": "Chemise dans placard escalade", "pieces": [{"id": "L7-1", "serie": "11836HMS210CK", "etat": "service", "fab": ""}, {"id": "L7-2", "serie": "1218AD1984", "etat": "service", "fab": ""}, {"id": "L7-3", "serie": "1218AD1842", "etat": "service", "fab": ""}, {"id": "L7-4", "serie": "1218AD1966", "etat": "service", "fab": ""}, {"id": "L7-5", "serie": "1218AD1878", "etat": "service", "fab": ""}, {"id": "L7-6", "serie": "1218AD1651", "etat": "service", "fab": ""}, {"id": "L7-7", "serie": "1218AD1839", "etat": "service", "fab": ""}, {"id": "L7-8", "serie": "1218AD1927", "etat": "service", "fab": ""}, {"id": "L7-9", "serie": "1218AD1956", "etat": "service", "fab": ""}, {"id": "L7-10", "serie": "1218AD1633", "etat": "service", "fab": ""}, {"id": "L7-11", "serie": "1218AD1636", "etat": "service", "fab": ""}, {"id": "L7-12", "serie": "1218AD1736", "etat": "service", "fab": ""}, {"id": "L7-13", "serie": "1218AD0568", "etat": "service", "fab": ""}, {"id": "L7-14", "serie": "1218AD1795", "etat": "service", "fab": ""}, {"id": "L7-15", "serie": "1218AD1993", "etat": "service", "fab": ""}], "rebut": ""}, {"id": "L8", "numero": "8", "cat": "baudrier", "type": "Baudrier", "fabricant": "CAMP", "modele": "Topaze 2293 – type C", "ce": "CE0123", "nb": 35, "couleur": "Gris / bleu / vert", "emplacement": "", "fab": "", "firstUse": "2019-11", "duree": 10, "notes": "34 n° relevés pour 35 pièces (mention « 11/03 » sur la fiche à identifier). Fiche : CE9123, sans doute CE0123. Textile : 10 ans max — calculé ici depuis la 1ère utilisation faute de date de fabrication : renseigner la date de fabrication (étiquette) pour être exact.", "notice": "Chemise dans placard escalade", "pieces": [{"id": "L8-1", "serie": "1396", "etat": "service", "fab": ""}, {"id": "L8-2", "serie": "0275", "etat": "service", "fab": ""}, {"id": "L8-3", "serie": "0841", "etat": "service", "fab": ""}, {"id": "L8-4", "serie": "1592", "etat": "service", "fab": ""}, {"id": "L8-5", "serie": "0406", "etat": "service", "fab": ""}, {"id": "L8-6", "serie": "1571", "etat": "service", "fab": ""}, {"id": "L8-7", "serie": "1788", "etat": "service", "fab": ""}, {"id": "L8-8", "serie": "0433", "etat": "service", "fab": ""}, {"id": "L8-9", "serie": "0071", "etat": "service", "fab": ""}, {"id": "L8-10", "serie": "1064", "etat": "service", "fab": ""}, {"id": "L8-11", "serie": "0233", "etat": "service", "fab": ""}, {"id": "L8-12", "serie": "0363", "etat": "service", "fab": ""}, {"id": "L8-13", "serie": "1488", "etat": "service", "fab": ""}, {"id": "L8-14", "serie": "1753", "etat": "service", "fab": ""}, {"id": "L8-15", "serie": "1245", "etat": "service", "fab": ""}, {"id": "L8-16", "serie": "0173", "etat": "service", "fab": ""}, {"id": "L8-17", "serie": "0403", "etat": "service", "fab": ""}, {"id": "L8-18", "serie": "1255", "etat": "service", "fab": ""}, {"id": "L8-19", "serie": "1651", "etat": "service", "fab": ""}, {"id": "L8-20", "serie": "1221", "etat": "service", "fab": ""}, {"id": "L8-21", "serie": "1208", "etat": "service", "fab": ""}, {"id": "L8-22", "serie": "1561", "etat": "service", "fab": ""}, {"id": "L8-23", "serie": "0965", "etat": "service", "fab": ""}, {"id": "L8-24", "serie": "1039", "etat": "service", "fab": ""}, {"id": "L8-25", "serie": "1036", "etat": "service", "fab": ""}, {"id": "L8-26", "serie": "1173", "etat": "service", "fab": ""}, {"id": "L8-27", "serie": "1395", "etat": "service", "fab": ""}, {"id": "L8-28", "serie": "0172", "etat": "service", "fab": ""}, {"id": "L8-29", "serie": "1529", "etat": "service", "fab": ""}, {"id": "L8-30", "serie": "0001", "etat": "service", "fab": ""}, {"id": "L8-31", "serie": "0779", "etat": "service", "fab": ""}, {"id": "L8-32", "serie": "1077", "etat": "service", "fab": ""}, {"id": "L8-33", "serie": "1011", "etat": "service", "fab": ""}, {"id": "L8-34", "serie": "1814", "etat": "service", "fab": ""}], "rebut": ""}, {"id": "L9", "numero": "C1", "cat": "corde", "type": "Corde à simple", "fabricant": "BEAL", "modele": "Wall Master VI 10,5 mm – 30 m", "ce": "CE0120", "nb": 10, "couleur": "Verte", "emplacement": "Marquage sur la corde", "fab": "", "firstUse": "", "duree": 10, "notes": "Fiche papier numérotée « Lot n°5 » (doublon avec les sangles bleues) → renommée C1. 10 pièces mais 6 marquages relevés. Aucune date : renseigner fabrication et 1ère utilisation. Beal : 10 ans max, beaucoup moins en usage intensif (SAE scolaire).", "notice": "Chemise dans placard escalade", "pieces": [{"id": "L9-1", "serie": "002-B01Y039808", "etat": "service", "fab": ""}, {"id": "L9-2", "serie": "Z0D-B01Y098808", "etat": "service", "fab": ""}, {"id": "L9-3", "serie": "S01-B01Y098808", "etat": "service", "fab": ""}, {"id": "L9-4", "serie": "201-B02G026808", "etat": "service", "fab": ""}, {"id": "L9-5", "serie": "00B-B02A071808", "etat": "service", "fab": ""}, {"id": "L9-6", "serie": "H0C-B02A071808", "etat": "service", "fab": ""}], "rebut": ""}];
+
+/* =====================================================================
+   CONSTANTES MÉTIER
+   ===================================================================== */
+const VERSION = 4;
+const CATS = {degaine:'Dégaine',sangle:'Sangle',mousqueton:'Mousqueton',corde:'Corde',baudrier:'Baudrier',assureur:'Système d\'assurage',casque:'Casque',autre:'Autre'};
+const DUREE_DEF = {degaine:10,sangle:10,mousqueton:null,corde:10,baudrier:10,assureur:null,casque:10,autre:null};
+const CATCOL = {degaine:'#1d5fbf',mousqueton:'#3a6fa8',sangle:'#7c4dbd',corde:'#1f9d55',baudrier:'#d0582a',assureur:'#c2410c',casque:'#0e7490',autre:'#5b6573'};
+const ETATS = {service:['En service','p-ok'],surveiller:['À surveiller','p-warn'],rebut:['Rebut','p-bad'],manquant:['Manquant','p-mute']};
+const CHECK = {
+  degaine:['Corps du mousqueton : ni fissure, ni déformation, ni corrosion','Usure : pas de gorge > 1 mm ni arête vive (contact corde)','Doigt : ouverture/fermeture franche, ressort OK','Sangle : ni coupure, ni effilochage, ni brûlure ; coutures intactes','String (maintien du mousqueton) en place','Marquage lisible'],
+  sangle:['Pas de coupure, brûlure, effilochage','Coutures intactes','Pas de décoloration / contact produit chimique','String en place','Date de fabrication < 10 ans','Marquage lisible'],
+  mousqueton:['Corps : ni fissure, ni déformation, ni corrosion','Usure : pas de gorge > 1 mm ni arête vive','Doigt : fermeture franche, ressort OK','Virole : se visse/dévisse entièrement','Marquage lisible'],
+  corde:['Gaine : pas de coupure, âme non visible, pas de fils tirés','Âme : pas de zone molle, dure ou de hernie (passer toute la corde dans les mains)','Extrémités : marquage présent, pas d\'effilochage','Pas de contact avec produits chimiques','Longueur et diamètre conformes','Usure liée à l\'utilisation intensive (moulinette)'],
+  baudrier:['Sangles : ni coupure, ni effilochage, ni brûlure','Coutures de sécurité intactes (couleur contrastée)','Boucles : fonctionnement, ni fissure ni corrosion','Pontet / anneau d\'encordement : usure','Porte-matériel en bon état','Étiquette lisible, âge < 10 ans'],
+  assureur:['Ni fissure ni déformation','Usure par la corde : pas de gorge profonde ni arête vive','Câble / jonc intact','Marquage lisible'],
+  casque:['Coque sans fissure, choc ni déformation','Coiffe et jugulaire intactes','Boucle fonctionne','Âge < durée fabricant'],
+  autre:['État général','Marquage lisible','Notice disponible']
+};
+const SVG = b => `<svg class="ico" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${b}</svg>`;
+const ICONS = {
+  mousqueton:SVG('<path d="M12 4h7a6 6 0 0 1 6 6v12a6 6 0 0 1-6 6h-6a6 6 0 0 1-6-6V9"/><path d="M7 9l5-5"/><path d="M12 4v6" stroke-width="1.6"/>'),
+  degaine:SVG('<path d="M12 2h5a3 3 0 0 1 3 3v3a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3V4z"/><rect x="12.5" y="11" width="5" height="9" rx="1.5"/><path d="M15 13.5v4" stroke-width="1.4"/><path d="M12 20h6a3.5 3.5 0 0 1 3.5 3.5v2A3.5 3.5 0 0 1 18 29h-5a3.5 3.5 0 0 1-3.5-3.5v-3z"/>'),
+  sangle:SVG('<rect x="11" y="3" width="10" height="26" rx="5"/><path d="M14 8v16M18 8v16" stroke-dasharray="2 2" stroke-width="1.4"/>'),
+  corde:SVG('<circle cx="16" cy="15" r="11"/><circle cx="16" cy="15" r="7"/><circle cx="16" cy="15" r="3"/><path d="M24 23c2 2 3 4 3 7"/>'),
+  baudrier:SVG('<ellipse cx="16" cy="9" rx="11" ry="4.5"/><path d="M8 12c-1 5 0 9 3 12M24 12c1 5 0 9-3 12"/><circle cx="11" cy="25" r="3"/><circle cx="21" cy="25" r="3"/><path d="M16 13.5v6"/>'),
+  assureur:SVG('<rect x="6" y="4" width="20" height="24" rx="7"/><rect x="10" y="9" width="4.5" height="9" rx="2.2"/><rect x="17.5" y="9" width="4.5" height="9" rx="2.2"/><path d="M13 24h6"/>'),
+  casque:SVG('<path d="M4 21a12 12 0 0 1 24 0z"/><path d="M3 21h26M10 21v5M22 21v5M10 26h12"/>'),
+  autre:SVG('<rect x="5" y="8" width="22" height="18" rx="3"/><path d="M5 14h22M13 8V5h6v3"/>')
+};
+const COULEURS = [['violet','#7c3aed'],['bleu','#2563eb'],['gris','#6b7280'],['vert','#16a34a'],['orang','#ea580c'],['rouille','#b45309'],['rouge','#dc2626'],['jaune','#facc15'],['noir','#111827']];
+
+/* =====================================================================
+   OUTILS
+   ===================================================================== */
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => String(s || '').toLowerCase().replace(/[\s\-\/]/g, '');
+const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const plural = (n, s) => n + ' ' + s + (n > 1 ? 's' : '');
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),m.length>60?4500:2200)}
+function download(name,content,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+
+/* dates (format « AAAA-MM » ou « AAAA-MM-JJ ») */
+const today = () => {const d=new Date();d.setHours(0,0,0,0);return d};
+const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+function parse(s){if(!s)return null;const p=s.split('-').map(Number);return new Date(p[0],(p[1]||1)-1,p[2]||1)}
+function addM(d,m){const r=new Date(d);r.setMonth(r.getMonth()+m);return r}
+const days = (a,b) => Math.round((b-a)/864e5);
+const fmt = d => {if(!d)return '—';if(typeof d==='string')d=parse(d);return d.toLocaleDateString('fr-FR')};
+const fmtM = s => s ? parse(s).toLocaleDateString('fr-FR',{month:'short',year:'numeric'}) : '—';
+function rel(n){if(n===0)return "aujourd'hui";const a=Math.abs(n);const t=a<60?a+' j':a<730?Math.round(a/30.4)+' mois':(a/365.25).toFixed(1).replace('.',',')+' ans';return n<0?'il y a '+t:'dans '+t}
+
+/* =====================================================================
+   DONNÉES (localStorage + migration)
+   ===================================================================== */
+function defaultParams(){return {etab:CONFIG.etab,perio:12,alerteCtlJours:30,alerteFinMois:24,alerteFinRougeMois:6,controleurs:[...CONFIG.controleurs],derniereSauvegarde:'',popupMasqueLe:'',dernierControleur:''}}
+function defaults(){return {version:VERSION,lots:JSON.parse(JSON.stringify(SEED)),controles:[],params:defaultParams()}}
+/* Complète les champs manquants (anciennes sauvegardes) sans rien effacer. */
+function migrate(s){
+  s.version = VERSION;
+  s.params = Object.assign(defaultParams(), s.params || {});
+  s.controles = (s.controles || []).map(c => ({partiel:false,obs:'',details:[],checks:[],...c,n:{ok:0,surveiller:0,rebut:0,manquant:0,...(c.n||{})}}));
+  s.lots.forEach(l => {l.pieces = l.pieces || []; l.pieces.forEach(p => {if(!ETATS[p.etat])p.etat='service'})});
+  return s;
+}
+function load(){try{const s=JSON.parse(localStorage.getItem(CONFIG.key));if(s&&Array.isArray(s.lots))return migrate(s)}catch(e){}return defaults()}
+function save(){try{localStorage.setItem(CONFIG.key,JSON.stringify(S))}catch(e){alert('Impossible d\'enregistrer dans le navigateur : faites une sauvegarde fichier (💾).')}}
+
+let S = load();
+let view = 'dash', cur = null, ctl = null, filtre = 'tous';
+
+/* =====================================================================
+   CALCULS
+   ===================================================================== */
+const lotById = id => S.lots.find(l => l.id === id);
+const actives = l => l.pieces.filter(p => p.etat !== 'rebut');
+const lotName = l => `Lot ${l.numero} – ${l.type}${l.couleur ? ' ' + l.couleur.toLowerCase() : ''}`;
+const cntEtat = (l,k) => l.pieces.filter(p => p.etat === k).length;
+function lastCtl(l){return S.controles.filter(c=>c.lotId===l.id&&!c.partiel).sort((a,b)=>b.date.localeCompare(a.date))[0]||null}
+function nextCtl(l){const c=lastCtl(l);return c?addM(parse(c.date),S.params.perio):null}
+/* Fin de vie : null = illimitée, undefined = incalculable (date manquante) */
+function finVie(l,p){
+  if(!l.duree)return null;
+  const base=(p&&p.fab)||l.fab||l.firstUse;
+  return base?addM(parse(base),l.duree*12):undefined;
+}
+/* Fin de vie du lot = la plus proche parmi les pièces actives */
+function lotFin(l){
+  if(!l.duree)return null;
+  const list=(actives(l).length?actives(l):[null]).map(p=>finVie(l,p)).filter(Boolean);
+  return list.length?new Date(Math.min(...list)):undefined;
+}
+function lifePct(l){const f=lotFin(l);if(!f)return null;const base=addM(f,-l.duree*12);return Math.max(0,Math.min(100,(today()-base)/(f-base)*100))}
+function issues(l){
+  const P=S.params,t=today(),out=[];
+  if(l.rebut)return out;
+  const add=(lvl,kind,txt,d=0)=>out.push({lvl,kind,txt,d});
+  const nc=nextCtl(l);
+  if(!nc)add('bad','ctl','Jamais contrôlé',-9999);
+  else{const n=days(t,nc);if(n<0)add('bad','ctl','Contrôle en retard ('+fmt(nc)+')',n);else if(n<=P.alerteCtlJours)add('warn','ctl','Contrôle '+rel(n)+' ('+fmt(nc)+')',n)}
+  const f=lotFin(l);
+  if(f===undefined)add('warn','info','Fin de vie incalculable : renseigner la date de fabrication ou de 1ère utilisation');
+  else if(f){const n=days(t,f);
+    if(n<0)add('bad','fin','Fin de vie dépassée ('+fmt(f)+') → mettre au rebut',n);
+    else if(n<=P.alerteFinRougeMois*30.4)add('bad','fin','Fin de vie '+rel(n)+' ('+fmt(f)+') → commander le remplacement',n);
+    else if(n<=P.alerteFinMois*30.4)add('warn','fin','Fin de vie '+rel(n)+' ('+fmt(f)+') → prévoir le budget',n)}
+  const su=cntEtat(l,'surveiller');if(su)add('warn','piece',su+' pièce(s) à surveiller');
+  const ma=cntEtat(l,'manquant');if(ma)add('warn','piece',ma+' pièce(s) manquante(s)');
+  const a=actives(l).length;if(l.pieces.length&&a!==Number(l.nb))add('warn','info',`Écart effectif : ${l.nb} pièces déclarées, ${a} en service/listées`);
+  const seen=new Set(),dup=new Set();l.pieces.forEach(p=>{if(seen.has(p.serie))dup.add(p.serie);seen.add(p.serie)});
+  if(dup.size)add('warn','info',dup.size+' n° de série en double');
+  return out;
+}
+function level(l){if(l.rebut)return 'off';const i=issues(l);return i.some(x=>x.lvl==='bad')?'bad':i.some(x=>x.lvl==='warn')?'warn':'ok'}
+function allIssues(){const lvl={bad:0,warn:1};return S.lots.filter(l=>!l.rebut).flatMap(l=>issues(l).map(i=>({...i,l}))).sort((a,b)=>lvl[a.lvl]-lvl[b.lvl]||a.d-b.d)}
+function saveOverdue(){const ls=S.params.derniereSauvegarde;return S.lots.length>0&&(!ls||days(parse(ls),today())>30)}
+
+/* icônes de lot */
+const colHex = s => {s=(s||'').toLowerCase();return COULEURS.filter(x=>s.includes(x[0])).map(x=>x[1])};
+const ico = (l,sm) => `<span class="ibox ${sm?'sm':''}" style="background:${colHex(l.couleur)[0]||CATCOL[l.cat]||'#5b6573'}" title="${esc(CATS[l.cat]||'')}${l.couleur?' – '+esc(l.couleur):''}">${ICONS[l.cat]||ICONS.autre}</span>`;
+const etatPill = e => `<span class="pill ${ETATS[e][1]}">${ETATS[e][0]}</span>`;
+
+/* =====================================================================
+   NAVIGATION
+   ===================================================================== */
+function leaveCtlOk(){if(view!=='ctl')return true;if(!confirm('Quitter le contrôle en cours sans l\'enregistrer ?'))return false;ctl=null;return true}
+function go(v,id){view=v;cur=id||null;render();window.scrollTo(0,0)}
+function navTo(v,id){
+  if(!leaveCtlOk())return;
+  if(v==='bilan')return printBilan();
+  if(v==='save')return exportJSON();
+  if(v==='lots')filtre='tous';
+  $('#q').value='';
+  go(v,id);
+}
+function setTopH(){document.documentElement.style.setProperty('--topH',$('.top-wrap').offsetHeight+'px')}
+function render(){
+  $('#etab').textContent=S.params.etab;
+  if(view!=='search'&&document.activeElement!==$('#q'))$('#q').value='';
+  const tab={lot:'lots',edit:'lots',ctl:'lots'}[view]||view;
+  $$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===tab));
+  const urg=S.lots.filter(l=>level(l)==='bad').length;
+  $('#cntLots').textContent=urg||'';$('#cntLots').title=urg+' lot(s) urgent(s)';
+  const old=saveOverdue();
+  $('#cntSave').textContent=old?'!':'';$('#cntSave').title=old?(S.params.derniereSauvegarde?'Dernière sauvegarde il y a plus de 30 jours':'Jamais sauvegardé'):'';
+  renderCrumb();
+  setTopH();
+  const V={dash:vDash,lots:vLots,lot:vLot,edit:vEdit,ctl:vCtl,hist:vHist,param:vParam,search:vSearch};
+  $('#app').innerHTML=(V[view]||vDash)();
+  if(view==='ctl')bindCtl();
+}
+function renderCrumb(){
+  const l=cur&&lotById(cur);
+  const A=(t,v,id)=>`<a onclick="navTo('${v}'${id?`,'${id}'`:''})">${t}</a>`;
+  const home=A('🏠 Tableau de bord','dash');
+  let parts=null,back=null,extra='';
+  if(view==='lots'){parts=[home,'<b>Mes lots</b>'];back="navTo('dash')"}
+  else if(view==='lot'&&l){
+    parts=[home,A('Mes lots','lots'),`<b>Lot ${esc(l.numero)} – ${esc(l.type)}</b>`];back="navTo('lots')";
+    const act=S.lots.filter(x=>!x.rebut),i=act.indexOf(l);
+    if(i>=0&&act.length>1){const p=act[(i-1+act.length)%act.length],n=act[(i+1)%act.length];
+      extra=`<span class="sp"></span><button class="back" onclick="go('lot','${p.id}')">‹ Lot ${esc(p.numero)}</button><button class="back" onclick="go('lot','${n.id}')">Lot ${esc(n.numero)} ›</button>`}
+  }
+  else if(view==='edit'&&l){parts=[home,A('Mes lots','lots'),A('Lot '+esc(l.numero),'lot',l.id),'<b>Modifier</b>'];back=`navTo('lot','${l.id}')`}
+  else if(view==='ctl'&&l){parts=[home,A('Mes lots','lots'),A('Lot '+esc(l.numero),'lot',l.id),'<b>Contrôle en cours</b>'];back=`navTo('lot','${l.id}')`}
+  else if(view==='hist'){parts=[home,'<b>Historique</b>'];back="navTo('dash')"}
+  else if(view==='param'){parts=[home,'<b>Paramètres</b>'];back="navTo('dash')"}
+  else if(view==='search'){parts=[home,'<b>Recherche</b>'];back="navTo('dash')"}
+  $('#crumb').innerHTML=parts?`<button class="back" onclick="${back}">← Retour</button>`+parts.join(' › ')+extra:'';
+}
+
+/* =====================================================================
+   VUES
+   ===================================================================== */
+function vDash(){
+  if(!S.lots.length)return `<div class="hero"><div style="font-size:60px">🧗</div><div class="hero-txt"><h2>Bienvenue dans EPI Escalade</h2><p>Aucun lot pour l'instant. Trois étapes pour démarrer :</p>
+   <ol style="margin:0 0 14px;padding-left:20px;line-height:1.8"><li><b>Paramètres</b> : nom de l'établissement et noms des contrôleurs</li><li><b>Nouveau lot</b> : un lot = du matériel identique (même modèle, même date), avec ses n° de série</li><li><b>Contrôler</b> chaque lot, puis faire une sauvegarde</li></ol>
+   <div class="row"><button class="btn w big" onclick="newLot()">+ Créer mon premier lot</button><button class="btn g" onclick="navTo('param')">⚙️ Paramètres</button><button class="btn g" onclick="openBackup()">📂 Ouvrir une sauvegarde</button></div></div></div>`;
+  const L=S.lots.filter(l=>!l.rebut),t=today(),all=allIssues();
+  const ctlBad=all.filter(i=>i.kind==='ctl'&&i.lvl==='bad').length,ctlSoon=all.filter(i=>i.kind==='ctl'&&i.lvl==='warn').length;
+  const fin=all.filter(i=>i.kind==='fin').length;
+  const su=L.reduce((s,l)=>s+cntEtat(l,'surveiller')+cntEtat(l,'manquant'),0);
+  const nbP=L.reduce((s,l)=>s+actives(l).length,0);
+  const aJour=L.filter(l=>{const n=nextCtl(l);return n&&n>=t}).length,pct=L.length?Math.round(aJour/L.length*100):100;
+  const ringCol=pct===100?'#3ddc84':pct>=50?'#ffb020':'#ff6b6b';
+  const todo=all.filter(i=>i.kind!=='info'),infos=all.filter(i=>i.kind==='info');
+  const lastC=[...S.controles].sort((a,b)=>b.date.localeCompare(a.date))[0];
+  const first=todo.find(i=>i.kind==='ctl');
+  const K=(cls,em,n,txt,f)=>`<div class="k ${cls}" onclick="filtre='${f}';go('lots')" title="Voir les lots concernés"><span class="em">${em}</span><div><b>${n}</b><span>${txt}</span></div></div>`;
+  return `<div class="hero"><div class="ring" style="background:conic-gradient(${ringCol} ${pct*3.6}deg,rgba(255,255,255,.18) 0)"><div><b>${aJour}/${L.length}</b><span>lots à jour</span></div></div>
+   <div class="hero-txt"><h2>${new Date().getHours()<18?'Bonjour':'Bonsoir'} 👋</h2><p>${fmt(t)} · ${nbP} pièces en service dans ${L.length} lots${lastC?` · dernier contrôle le ${fmt(lastC.date)}`:' · aucun contrôle enregistré pour l\'instant'}</p>
+   <div class="row">${first?`<button class="btn w big" onclick="startCtl('${first.l.id}')">✓ Contrôler le lot ${esc(first.l.numero)}</button>`:''}<button class="btn g" onclick="quickAdd()">+ Ajouter du matériel</button><button class="btn g" onclick="printBilan()">🖨 Bilan imprimable</button><button class="btn g" onclick="openBackup()">📂 Ouvrir une sauvegarde</button><button class="btn g" onclick="exportJSON()">💾 Sauvegarder</button></div></div></div>
+  <div class="kpi2">
+   ${K(ctlBad?'bad':'ok',ctlBad?'⏰':'✅',ctlBad,'lot(s) à contrôler maintenant','ctl')}
+   ${K(ctlSoon?'warn':'ok','📅',ctlSoon,`contrôle(s) dans les ${S.params.alerteCtlJours} jours`,'ctl')}
+   ${K(fin?'warn':'ok','⌛',fin,`fin(s) de vie à moins de ${S.params.alerteFinMois} mois`,'fin')}
+   ${K(su?'warn':'ok','👀',su,'pièce(s) à surveiller ou manquantes','piece')}
+  </div>
+  ${todo.length?`<div class="card"><div class="row"><h3 class="sp" style="margin:0">À faire</h3><span class="muted small">${todo.length} action(s)</span></div>
+   <ul class="todo">${todo.slice(0,8).map(i=>`<li>${ico(i.l,1)}<span class="sp"><b>Lot ${esc(i.l.numero)}</b> · ${esc(i.l.type)}<br><span class="small" style="color:var(--${i.lvl})">${i.lvl==='bad'?'⚠ ':''}${esc(i.txt)}</span></span>${i.kind==='ctl'?`<button class="btn pri sm" onclick="startCtl('${i.l.id}')">Contrôler</button>`:`<button class="btn sm" onclick="go('lot','${i.l.id}')">Voir</button>`}</li>`).join('')}</ul>
+   ${todo.length>8?`<p class="muted small" style="margin:8px 0 0">+ ${todo.length-8} autre(s) : voir l'onglet « Mes lots ».</p>`:''}</div>`
+   :`<div class="card" style="text-align:center;font-size:17px">🎉 Tout est à jour, rien à faire.</div>`}
+  <div class="card"><div class="row"><h3 class="sp" style="margin:0">🧗 Accès rapide à mes lots</h3><button class="btn sm" onclick="newLot()">+ Nouveau lot</button><button class="btn sm pri" onclick="navTo('lots')">Voir tous mes lots →</button></div>
+   <div class="qlots">${L.map(l=>`<div class="ql" onclick="go('lot','${l.id}')" title="${esc(lotName(l))}">${ico(l,1)}<div><b>Lot ${esc(l.numero)}</b><br><span class="muted">${esc(l.type)}</span></div><span class="sd" style="background:var(--${level(l)})"></span></div>`).join('')}</div></div>
+  ${infos.length?`<details class="card"><summary><b>📝 Fiches à compléter (${infos.length})</b> <span class="muted">— écarts d'effectif, doublons, dates manquantes</span></summary>
+   <ul class="todo">${infos.map(i=>`<li>${ico(i.l,1)}<span class="sp"><b>Lot ${esc(i.l.numero)}</b> — ${esc(i.txt)}</span><button class="btn sm" onclick="go('lot','${i.l.id}')">Voir</button></li>`).join('')}</ul></details>`:''}`;
+}
+
+function vSearch(){
+  const raw=$('#q').value.trim(),q=norm(raw);
+  if(!q)return vDash();
+  const R=[];
+  S.lots.forEach(l=>l.pieces.forEach(p=>{const n=norm(p.serie);if(n.endsWith(q))R.push({l,p,r:0});else if(n.includes(q))R.push({l,p,r:1})}));
+  R.sort((a,b)=>a.r-b.r);
+  const hl=s=>{const i=s.toLowerCase().lastIndexOf(raw.toLowerCase());return i<0?esc(s):esc(s.slice(0,i))+'<mark>'+esc(s.slice(i,i+raw.length))+'</mark>'+esc(s.slice(i+raw.length))};
+  return `<h2>Recherche « ${esc(raw)} » <span class="muted" style="font-size:14px;font-weight:400">${R.length} résultat(s) · fin de numéro en premier</span></h2>
+  <div class="card" style="padding:0">${R.slice(0,200).map(({l,p,r})=>`<div class="res" onclick="go('lot','${l.id}')">${ico(l,1)}<div class="sp"><div class="mono" style="font-size:16px">${hl(p.serie)}</div><div class="muted small">${esc(lotName(l))}${p.note?' · '+esc(p.note):''}</div></div>${r?'<span class="pill p-mute">contient</span>':''}${etatPill(p.etat)}<button class="btn sm" onclick="event.stopPropagation();editPiece('${l.id}','${p.id}')">✎ État</button></div>`).join('')
+   ||`<p style="padding:16px" class="muted">Aucune pièce trouvée. <button class="btn sm pri" onclick="quickAdd($('#q').value.trim())">+ L'ajouter</button></p>`}</div>`;
+}
+
+function vLots(){
+  const cats=[...new Set(S.lots.map(l=>l.cat))];
+  const chip=(k,txt)=>`<button class="chip ${filtre===k?'on':''}" onclick="filtre='${k}';render()">${txt}</button>`;
+  const special={ctl:'⏰ À contrôler',fin:'⌛ Fin de vie proche',piece:'👀 Pièces à surveiller'}[filtre];
+  return `<div class="row"><h2 class="sp">🧗 Mes lots</h2><button class="btn pri" onclick="newLot()">+ Nouveau lot</button></div>
+  <div class="chips">${chip('tous','Tous')}${chip('bad','🔴 Urgent')}${chip('warn','🟠 Attention')}${chip('ok','🟢 OK')}<span style="width:10px"></span>${cats.map(c=>chip(c,CATS[c])).join('')}${S.lots.some(l=>l.rebut)?chip('off','Au rebut'):''}${special?`<button class="chip on" onclick="filtre='tous';render()">${special} ✕</button>`:''}</div>
+  ${lotGrid()}`;
+}
+function lotGrid(){
+  const f=filtre;
+  const L=S.lots.filter(l=>{
+    if(f==='off')return !!l.rebut;
+    if(l.rebut)return false;
+    if(f==='tous')return true;
+    if(['bad','warn','ok'].includes(f))return level(l)===f;
+    if(['ctl','fin','piece'].includes(f))return issues(l).some(i=>i.kind===f);
+    return l.cat===f;
+  });
+  if(!L.length)return '<p class="muted">Aucun lot dans ce filtre.</p>';
+  const lab={ok:['🟢 OK','p-ok'],warn:['🟠 Attention','p-warn'],bad:['🔴 Urgent','p-bad'],off:['Rebut','p-mute']};
+  return `<div class="grid">${L.map(l=>{
+    const lv=level(l),nc=nextCtl(l),fv=lotFin(l),a=actives(l).length,su=cntEtat(l,'surveiller'),ma=cntEtat(l,'manquant');
+    let vie;
+    if(l.rebut)vie=`<div class="sub">Mis au rebut le ${fmt(l.rebut)}</div>`;
+    else if(fv===null)vie=`<div class="mini"><span>♾ Durée de vie illimitée (rebut selon usure)</span></div>`;
+    else if(fv===undefined)vie=`<div class="rebut-box warn">🗓 Rebut théorique : <b>date à renseigner</b></div>`;
+    else{const pc=lifePct(l);vie=`<div><div class="rebut-box">🗓 Rebut théorique <b>${fmt(fv)}</b></div><div class="mini" style="margin-top:6px"><span>⌛ Vie utilisée ${Math.round(pc)} %</span><span>${rel(days(today(),fv))}</span></div><div class="bar"><i style="width:${pc}%;background:var(--${pc>=95?'bad':pc>=75?'warn':'ok'})"></i></div></div>`}
+    return `<div class="lot2 ${lv==='off'?'off':''}" onclick="go('lot','${l.id}')">
+     <div class="st-badge"><button class="btn sm danger del" title="Supprimer le lot" onclick="event.stopPropagation();delLot('${l.id}')">🗑</button><span class="pill ${lab[lv][1]}">${lab[lv][0]}</span></div>
+     <div class="top">${ico(l)}<div><h4>Lot ${esc(l.numero)}</h4><div style="font-weight:600">${esc(l.type)}</div><div class="sub">${esc(l.couleur)} · ${esc(l.fabricant)} ${esc(l.modele)}</div></div></div>
+     <div class="facts"><div><small>Pièces en service</small><b>${a}</b>${a!==Number(l.nb)?` <span class="muted">/ ${esc(l.nb)}</span>`:''}${su?` · <span style="color:var(--warn)">${su} 👀</span>`:''}${ma?` · <span class="muted">${ma} ?</span>`:''}</div>
+      <div><small>Prochain contrôle</small><b style="color:${!nc||nc<today()?'var(--bad)':'inherit'}">${nc?fmt(nc):'à faire'}</b></div></div>
+     ${vie}</div>`}).join('')}</div>`;
+}
+
+function vLot(){
+  const l=lotById(cur);if(!l)return vDash();
+  const is=issues(l),f=lotFin(l);
+  const C=S.controles.filter(c=>c.lotId===l.id).sort((a,b)=>b.date.localeCompare(a.date));
+  return `<div class="row">${ico(l)}<h2 class="sp" style="margin:0 0 0 6px">${esc(lotName(l))}</h2>
+   <button class="btn danger" onclick="delLot('${l.id}')">🗑 Supprimer</button>${l.rebut?'':`<button class="btn" onclick="rebutLot('${l.id}')">Mettre au rebut</button><button class="btn pri big" onclick="startCtl('${l.id}')">✓ Contrôler / inventorier</button>`}</div>
+  ${is.length?`<div class="card">${is.map(i=>`<div class="alert-item"><span class="pill p-${i.lvl}">${i.lvl==='bad'?'Urgent':'Attention'}</span>${esc(i.txt)}</div>`).join('')}</div>`:''}
+  <div class="card"><div class="row"><h3 class="sp" style="margin:0">Fiche de vie</h3><button class="btn sm" onclick="go('edit','${l.id}')">✎ Modifier</button><button class="btn sm" onclick="printLot('${l.id}')">🖨 Imprimer</button></div>
+   <table style="margin-top:8px"><tbody>
+   <tr><th>Type</th><td>${esc(l.type)} (${CATS[l.cat]})</td><th>Fabricant / modèle</th><td>${esc(l.fabricant)} – ${esc(l.modele)}</td></tr>
+   <tr><th>Marquage CE</th><td>${esc(l.ce)||'—'}</td><th>Signes distinctifs</th><td>${esc(l.couleur)||'—'}</td></tr>
+   <tr><th>Nb de pièces</th><td>${esc(l.nb)} déclarées · ${actives(l).length} en service</td><th>Emplacement marquage</th><td>${esc(l.emplacement)||'—'}</td></tr>
+   <tr><th>Fabrication</th><td>${fmtM(l.fab)}</td><th>1ère utilisation</th><td>${fmtM(l.firstUse)}</td></tr>
+   <tr><th>Durée de vie</th><td>${l.duree?l.duree+' ans':'Illimitée (selon usure)'}</td><th style="color:var(--bad)">Rebut théorique</th><td>${f===null?'— (illimité)':f===undefined?'<b style="color:var(--warn)">à calculer</b>':`<b style="color:var(--bad);font-size:17px">${fmt(f)}</b>`}</td></tr>
+   <tr><th>Notice</th><td>${esc(l.notice)||'—'}</td><th>Mise au rebut du lot</th><td>${l.rebut?fmt(l.rebut):'—'}</td></tr>
+   </tbody></table>
+   ${l.notes?`<div class="note" style="margin-top:10px">${esc(l.notes)}</div>`:''}</div>
+  <div class="card"><div class="row"><h3 class="sp" style="margin:0">Pièces (${l.pieces.length})</h3><button class="btn sm" onclick="addPieces('${l.id}')">+ Ajouter des pièces</button></div>
+   <table style="margin-top:8px"><thead><tr><th>#</th><th>N° de série</th><th>État</th><th>Fabrication</th><th>Remarque</th><th></th></tr></thead><tbody>
+   ${l.pieces.map((p,i)=>`<tr style="${p.etat==='rebut'?'opacity:.5':''}"><td>${i+1}</td><td class="mono">${esc(p.serie)}</td><td>${etatPill(p.etat)}${p.dateEtat?` <span class="muted" style="font-size:12px">${fmt(p.dateEtat)}</span>`:''}</td><td>${p.fab?fmtM(p.fab):'<span class="muted">lot</span>'}</td><td>${esc(p.note)}</td><td><button class="btn sm" onclick="editPiece('${l.id}','${p.id}')">✎</button></td></tr>`).join('')
+    ||'<tr><td colspan="6" class="muted">Aucune pièce identifiée : le contrôle se fera en nombre.</td></tr>'}
+   </tbody></table></div>
+  <div class="card"><h3 style="margin-top:0">Contrôles (${C.length})</h3>${histTable(C,false)}</div>`;
+}
+
+function histTable(C,showLot){
+  if(!C.length)return '<p class="muted">Aucun contrôle enregistré.</p>';
+  return `<table><thead><tr><th>Date</th>${showLot?'<th>Lot</th>':''}<th>Résultat</th><th>Observations</th><th>Contrôleur</th><th></th></tr></thead><tbody>${C.map(c=>{const l=lotById(c.lotId);
+   return `<tr><td>${fmt(c.date)}</td>${showLot?`<td>${l?esc(lotName(l)):'?'}</td>`:''}<td>${c.partiel?'<span class="pill p-pri">partiel</span> ':''}<span class="pill p-ok">${c.n.ok} OK</span> ${c.n.surveiller?`<span class="pill p-warn">${c.n.surveiller} à surv.</span>`:''} ${c.n.rebut?`<span class="pill p-bad">${c.n.rebut} rebut</span>`:''} ${c.n.manquant?`<span class="pill p-mute">${c.n.manquant} manq.</span>`:''}</td><td class="small">${esc(c.obs)}${c.details.length?`<div class="muted">${c.details.map(esc).join('<br>')}</div>`:''}</td><td>${esc(c.controleur)}</td><td><button class="btn sm danger" onclick="delCtl('${c.id}')" title="Supprimer">✕</button></td></tr>`}).join('')}</tbody></table>`;
+}
+function vHist(){
+  const C=[...S.controles].sort((a,b)=>b.date.localeCompare(a.date));
+  return `<div class="row"><h2 class="sp">Historique des contrôles</h2><button class="btn" onclick="exportCSV()">⬇ Export Excel (CSV)</button><button class="btn" onclick="printAll()">🖨 Imprimer toutes les fiches</button></div><div class="card">${histTable(C,true)}</div>`;
+}
+
+/* =====================================================================
+   LOTS ET PIÈCES
+   ===================================================================== */
+function newLot(){
+  if(view==='ctl'){alert('Terminez d\'abord le contrôle en cours.');return}
+  const nums=S.lots.map(l=>parseInt(l.numero)).filter(n=>!isNaN(n)),next=(nums.length?Math.max(...nums):0)+1;
+  let cat='mousqueton';
+  modal(`<h2>Nouveau lot</h2><label>Type de matériel</label>
+  <div id="nlC" class="cat-pick">${Object.keys(CATS).map(c=>`<button type="button" class="chip" data-c="${c}">${ico({cat:c},1)}<span>${CATS[c]}</span></button>`).join('')}</div>
+  <div class="form"><div><label>N° de lot</label><input id="nlN" value="${next}"></div><div><label>Désignation</label><input id="nlT" placeholder="ex : Mousqueton de dégaine"></div><div><label>Couleur / signe distinctif</label><input id="nlCo" placeholder="ex : Rouge"></div><div><label>Fabricant</label><input id="nlF" placeholder="ex : PETZL"></div><div><label>Modèle</label><input id="nlM"></div><div><label>Date de fabrication</label><input id="nlD" type="month"></div><div><label>1ère utilisation</label><input id="nlU" type="month" value="${iso(today()).slice(0,7)}"></div><div><label>Durée de vie (ans, vide = illimitée)</label><input id="nlV" type="number" min="0"></div></div>
+  <div style="margin-top:10px"><label>N° de série (un par ligne, ou collés depuis Excel) – facultatif</label><textarea id="nlS" placeholder="Vous pourrez aussi les ajouter ensuite avec + Ajout rapide"></textarea></div>
+  <div class="row" style="margin-top:12px"><span class="muted small" id="nlInfo"></span><span class="sp"></span><button class="btn" onclick="closeModal()">Annuler</button><button class="btn pri big" id="nlOk">Créer le lot</button></div>`);
+  const pick=c=>{cat=c;$$('#nlC .chip').forEach(b=>b.classList.toggle('on',b.dataset.c===c));const d=DUREE_DEF[c];$('#nlV').value=d??'';
+    $('#nlInfo').textContent=d?`Textile : ${d} ans par défaut (vérifiez la notice)`:'Métal : durée illimitée, rebut selon usure';
+    if(!$('#nlT').dataset.touched)$('#nlT').value=CATS[c]};
+  $$('#nlC .chip').forEach(b=>b.onclick=()=>pick(b.dataset.c));
+  $('#nlT').oninput=e=>e.target.dataset.touched=1;
+  pick(cat);
+  $('#nlOk').onclick=()=>{
+    const num=$('#nlN').value.trim();if(!num){alert('Indiquez un n° de lot.');return}
+    if(S.lots.some(l=>l.numero===num)&&!confirm(`Le lot n°${num} existe déjà. Continuer ?`))return;
+    const id=uid('L'),series=$('#nlS').value.split(/[\n\t;]+/).map(x=>x.trim()).filter(Boolean),v=$('#nlV').value;
+    S.lots.push({id,numero:num,cat,type:$('#nlT').value.trim()||CATS[cat],fabricant:$('#nlF').value.trim(),modele:$('#nlM').value.trim(),ce:'',nb:series.length,couleur:$('#nlCo').value.trim(),emplacement:'',fab:$('#nlD').value,firstUse:$('#nlU').value,duree:v===''?null:Number(v),notice:CONFIG.notice,notes:'',pieces:series.map(x=>({id:uid(id+'-'),serie:x,etat:'service',fab:''})),rebut:''});
+    save();closeModal();toast('Lot '+num+' créé');go('lot',id);
+  };
+}
+function vEdit(){
+  const l=lotById(cur);if(!l)return vDash();
+  const f=(k,lab,type='text')=>`<div><label>${lab}</label><input id="f_${k}" type="${type}" value="${esc(l[k])}"></div>`;
+  return `<h2>Modifier le lot ${esc(l.numero)}</h2>
+  <div class="card"><div class="form">
+   ${f('numero','N° de lot')}
+   <div><label>Catégorie (définit la check-list)</label><select id="f_cat">${Object.entries(CATS).map(([k,v])=>`<option value="${k}" ${l.cat===k?'selected':''}>${v}</option>`).join('')}</select></div>
+   ${f('type','Type de matériel')}${f('fabricant','Fabricant')}${f('modele','Modèle')}${f('ce','Marquage CE')}${f('nb','Nb de pièces','number')}${f('couleur','Signes distinctifs / couleur')}${f('emplacement','Emplacement du marquage')}
+   ${f('fab','Date de fabrication','month')}${f('firstUse','Date de 1ère utilisation','month')}${f('duree','Durée de vie (années, vide = illimitée)','number')}
+   ${f('notice','Rangement de la notice')}${f('rebut','Date de mise au rebut du lot entier','date')}
+  </div>
+  <div style="margin-top:10px"><label>Notes</label><textarea id="f_notes">${esc(l.notes)}</textarea></div>
+  <p class="muted small">Le rebut théorique = date de fabrication (sinon 1ère utilisation) + durée de vie. Repères : textile (sangles, baudriers, cordes) 10 ans max chez Petzl/CAMP/Beal ; métal illimité, rebut selon usure.</p>
+  <div class="row"><button class="btn pri big" onclick="saveLot('${l.id}')">Enregistrer</button><button class="btn" onclick="navTo('lot','${l.id}')">Annuler</button><span class="sp"></span><button class="btn danger" onclick="delLot('${l.id}')">Supprimer ce lot</button></div></div>`;
+}
+function saveLot(id){
+  const l=lotById(id);
+  ['numero','cat','type','fabricant','modele','ce','couleur','emplacement','fab','firstUse','notice','rebut','notes'].forEach(k=>l[k]=$('#f_'+k).value.trim());
+  if(!l.numero){alert('Indiquez un n° de lot.');return}
+  l.nb=Number($('#f_nb').value)||0;
+  const d=$('#f_duree').value;l.duree=d===''?null:Number(d);
+  save();toast('Lot enregistré');go('lot',id);
+}
+function delLot(id){
+  const l=lotById(id);
+  if(!confirm(`Supprimer définitivement le lot ${l.numero} (${l.type}${l.couleur?' '+l.couleur:''}, ${l.pieces.length} pièces) et son historique de contrôles ?\n\nSi le matériel est réformé, préférez « Mettre au rebut » pour garder la trace.`))return;
+  S.lots=S.lots.filter(x=>x.id!==id);S.controles=S.controles.filter(c=>c.lotId!==id);
+  save();toast('Lot supprimé');go('lots');
+}
+function rebutLot(id){
+  const l=lotById(id);
+  if(!confirm(`Mettre au rebut tout le lot ${l.numero} ? Il reste dans l'historique (filtre « Au rebut »).`))return;
+  l.rebut=iso(today());l.pieces.forEach(p=>{if(p.etat!=='rebut'){p.etat='rebut';p.dateEtat=l.rebut}});
+  save();toast('Lot mis au rebut');filtre='tous';go('lots');
+}
+function addPieces(id){
+  const l=lotById(id);
+  modal(`<h2>Ajouter des pièces – Lot ${esc(l.numero)}</h2><label>N° de série (un par ligne)</label><textarea id="np" style="min-height:160px" placeholder="N° de série 1&#10;N° de série 2"></textarea>
+  <div style="margin-top:8px"><label>Date de fabrication de ces pièces (si différente du lot)</label><input id="npf" type="month"></div>
+  <label style="margin-top:8px;font-size:14px;color:var(--ink);display:flex;gap:6px;align-items:center"><input id="npn" type="checkbox" checked style="width:auto"> Augmenter le nombre de pièces déclarées du lot</label>
+  <p class="muted small">Astuce : pour un remplacement, ajoutez la pièce neuve ici avec sa date ; la fin de vie sera calculée pièce par pièce.</p>
+  <div class="row"><span class="sp"></span><button class="btn" onclick="closeModal()">Annuler</button><button class="btn pri" id="npok">Ajouter</button></div>`);
+  $('#np').focus();
+  $('#npok').onclick=()=>{
+    const s=$('#np').value.split(/[\n\t;]+/).map(x=>x.trim()).filter(Boolean),fab=$('#npf').value;
+    if(!s.length){alert('Saisissez au moins un n° de série.');return}
+    s.forEach(x=>l.pieces.push({id:uid(l.id+'-'),serie:x,etat:'service',fab}));
+    if($('#npn').checked)l.nb=Number(l.nb||0)+s.length;
+    save();closeModal();toast(s.length+' pièce(s) ajoutée(s)');render();
+  };
+}
+function editPiece(lid,pid){
+  const l=lotById(lid),p=l.pieces.find(x=>x.id===pid);
+  modal(`<h2>Pièce ${esc(p.serie)}</h2><div class="form"><div><label>N° de série</label><input id="ps" value="${esc(p.serie)}"></div><div><label>État</label><select id="pe">${Object.entries(ETATS).map(([k,v])=>`<option value="${k}" ${p.etat===k?'selected':''}>${v[0]}</option>`).join('')}</select></div><div><label>Fabrication (si différente du lot)</label><input id="pf" type="month" value="${esc(p.fab)}"></div></div>
+  <div style="margin-top:8px"><label>Remarque</label><input id="pn" value="${esc(p.note)}"></div>
+  <div class="row" style="margin-top:12px"><button class="btn danger" id="pdel">Supprimer la pièce</button><span class="sp"></span><button class="btn" onclick="closeModal()">Annuler</button><button class="btn pri" id="pok">Enregistrer</button></div>`);
+  $('#pok').onclick=()=>{
+    const serie=$('#ps').value.trim();if(!serie){alert('Le n° de série ne peut pas être vide.');return}
+    const e=$('#pe').value;if(e!==p.etat)p.dateEtat=iso(today());
+    Object.assign(p,{serie,etat:e,fab:$('#pf').value,note:$('#pn').value.trim()});
+    save();closeModal();render();
+  };
+  $('#pdel').onclick=()=>{
+    if(!confirm('Supprimer cette pièce de la liste ? (Pour une pièce réformée, préférez l\'état « Rebut » qui garde la trace.)'))return;
+    l.pieces=l.pieces.filter(x=>x.id!==pid);save();closeModal();render();
+  };
+}
+
+/* =====================================================================
+   CONTRÔLE
+   ===================================================================== */
+function startCtl(id){
+  if(!leaveCtlOk())return;
+  const P=S.params;
+  ctl={lotId:id,date:iso(today()),controleur:(P.controleurs.includes(P.dernierControleur)?P.dernierControleur:P.controleurs[0])||'',res:{},notes:{},checks:{},obs:'',count:{ok:'',surveiller:'',rebut:'',manquant:''},q:'',flash:''};
+  go('ctl',id);
+}
+function pickCtrl(sel){
+  if(sel.value==='__new'){
+    const n=(prompt('Nom du contrôleur (il sera ajouté à la liste des paramètres) :')||'').trim();
+    if(n){if(!S.params.controleurs.includes(n))S.params.controleurs.push(n);ctl.controleur=n;S.params.dernierControleur=n;save()}
+    render();return;
+  }
+  ctl.controleur=sel.value;S.params.dernierControleur=sel.value;save();
+}
+function vCtl(){
+  const l=lotById(ctl.lotId),P=actives(l),C=S.params.controleurs;
+  const n={service:0,surveiller:0,rebut:0,manquant:0};P.forEach(p=>{const r=ctl.res[p.id];if(r)n[r]++});
+  const done=P.filter(p=>ctl.res[p.id]).length,reste=P.length-done;
+  const B=(p,k,lab,c)=>`<button class="st ${c} ${ctl.res[p.id]===k?'on':''}" onclick="setR('${p.id}','${k}')">${lab}</button>`;
+  const opts=(C.includes(ctl.controleur)||!ctl.controleur?C:[ctl.controleur,...C]);
+  return `<div class="row"><button class="btn" onclick="navTo('lot','${l.id}')">✕ Annuler le contrôle</button><h2 class="sp" style="margin:0 0 0 6px">Contrôle – ${esc(lotName(l))}</h2></div>
+  <div class="card"><div class="form"><div><label>Date</label><input type="date" value="${ctl.date}" onchange="ctl.date=this.value"></div>
+   <div><label>Contrôleur</label><select onchange="pickCtrl(this)" style="font-size:16px;font-weight:600">${opts.length?'':'<option value="" selected>— choisir —</option>'}${opts.map(c=>`<option ${c===ctl.controleur?'selected':''}>${esc(c)}</option>`).join('')}<option value="__new">➕ Ajouter un autre nom…</option></select></div></div>
+   <details style="margin-top:10px" ${done?'':'open'}><summary><b>Points à vérifier – ${CATS[l.cat]}</b> <span class="muted">(aide-mémoire, cf. notice fabricant)</span></summary><div class="checklist">${(CHECK[l.cat]||CHECK.autre).map((c,i)=>`<label><input type="checkbox" ${ctl.checks[i]?'checked':''} onchange="ctl.checks[${i}]=this.checked">${esc(c)}</label>`).join('')}</div></details></div>
+  ${P.length?`<div class="ctl-bar"><span class="pill p-ok">${n.service} OK</span><span class="pill p-warn">${n.surveiller} à surveiller</span><span class="pill p-bad">${n.rebut} rebut</span><span class="pill p-mute">${n.manquant} manquant</span><span class="pill p-pri">${reste} restant(s)</span><span class="sp"></span>
+    <button class="btn big" onclick="allOk()" ${reste?'':'disabled'}>✓ Tout le reste OK</button><button class="btn pri big" onclick="finishCtl()" ${done?'':'disabled'}>${reste&&done?'Enregistrer ('+plural(done,'pièce')+')':'Valider le contrôle'}</button>
+    <div class="ctl-search"><div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="cq" autocomplete="off" placeholder="Retrouver une pièce : derniers chiffres…" value="${esc(ctl.q)}"></div><span id="cqInfo" class="muted small"></span></div></div>
+   <div class="card" id="ctlList" style="padding:4px 8px">${P.map((p,i)=>`<div class="ctl-piece" data-k="${esc(norm(p.serie))}" data-id="${p.id}" data-i="${i}"><span class="muted" style="width:28px">${i+1}</span><span class="sn">${esc(p.serie)}${p.etat==='surveiller'?' <span class="pill p-warn">déjà à surveiller</span>':''}${p.etat==='manquant'?' <span class="pill p-mute">manquant au dernier contrôle</span>':''}${ctl.notes[p.id]?`<br><span class="muted" style="font-family:inherit;font-size:13px">↳ ${esc(ctl.notes[p.id])}</span>`:''}</span>${B(p,'service','OK','ok')}${B(p,'surveiller','Surveiller','su')}${B(p,'rebut','Rebut','re')}${B(p,'manquant','Absent','ab')}</div>`).join('')}</div>`
+  :`<div class="card"><p>Ce lot n'a pas de n° de série individuels : saisissez les nombres.</p><div class="form">${Object.entries({ok:'OK',surveiller:'À surveiller',rebut:'Rebut',manquant:'Manquant'}).map(([k,v])=>`<div><label>${v}</label><input type="number" min="0" value="${ctl.count[k]}" onchange="ctl.count.${k}=this.value"></div>`).join('')}</div><button class="btn pri big" style="margin-top:12px" onclick="finishCtl()">Valider le contrôle</button></div>`}
+  <div class="card"><label>Observations générales</label><textarea onchange="ctl.obs=this.value">${esc(ctl.obs)}</textarea></div>`;
+}
+function setR(pid,k){
+  if(k==='surveiller'||k==='rebut'){
+    const m=prompt(k==='rebut'?'Motif du rebut (ex : doigt bloqué, gaine abîmée…) :':'Ce qui est à surveiller :',ctl.notes[pid]||'');
+    if(m===null)return;ctl.notes[pid]=m.trim();
+  }else delete ctl.notes[pid];
+  if(ctl.res[pid]===k&&k==='service')delete ctl.res[pid];else ctl.res[pid]=k;   // re-cliquer OK = annuler
+  const y=window.scrollY,searching=!!ctl.q;
+  if(searching){const p=lotById(ctl.lotId).pieces.find(x=>x.id===pid);ctl.flash=p.serie+' → '+(ctl.res[pid]?ETATS[ctl.res[pid]][0]:'non contrôlé');ctl.q=''}
+  render();
+  if(searching){window.scrollTo(0,0);$('#cq').focus()}else window.scrollTo(0,y);
+}
+function ctlFilter(){
+  const inp=$('#cq');if(!inp)return [];
+  const q=norm(inp.value),box=$('#ctlList'),rows=[...box.children];ctl.q=inp.value;
+  rows.forEach(r=>{const k=r.dataset.k;r.hidden=!!q&&!k.includes(q);r.classList.toggle('hit',!!q&&k.endsWith(q))});
+  /* fin de numéro en premier, sinon ordre d'origine */
+  rows.sort((a,b)=>(q?(b.dataset.k.endsWith(q)-a.dataset.k.endsWith(q)):0)||a.dataset.i-b.dataset.i).forEach(r=>box.appendChild(r));
+  const vis=rows.filter(r=>!r.hidden);
+  $('#cqInfo').innerHTML=q?(vis.length?`<b>${vis.length}</b> pièce(s) trouvée(s)${vis.length===1?' · <b>Entrée</b> = OK':''}`:'<span style="color:var(--bad)">Aucune pièce de ce lot ne correspond</span>')
+    :(ctl.flash?'✓ '+esc(ctl.flash):'Entrée = OK si une seule pièce trouvée');
+  return vis;
+}
+function bindCtl(){
+  const inp=$('#cq');if(!inp)return;
+  inp.oninput=()=>{ctl.flash='';ctlFilter()};
+  inp.onkeydown=e=>{
+    if(e.key==='Enter'){e.preventDefault();const v=ctlFilter();if(inp.value.trim()&&v.length===1)setR(v[0].dataset.id,'service')}
+    if(e.key==='Escape'){inp.value='';ctlFilter()}
+  };
+  ctlFilter();
+}
+function allOk(){actives(lotById(ctl.lotId)).forEach(p=>{if(!ctl.res[p.id])ctl.res[p.id]='service'});const y=window.scrollY;render();window.scrollTo(0,y)}
+function finishCtl(){
+  const l=lotById(ctl.lotId);
+  if(!ctl.controleur.trim()){alert('Indiquez le nom du contrôleur.');return}
+  if(!ctl.date){alert('Indiquez la date du contrôle.');return}
+  const n={ok:0,surveiller:0,rebut:0,manquant:0},details=[];
+  let P=actives(l);
+  const partiel=P.length>0&&P.some(p=>!ctl.res[p.id]);
+  if(partiel&&!confirm(`Contrôle partiel : ${P.filter(p=>ctl.res[p.id]).length} pièce(s) sur ${P.length}.\nLes pièces contrôlées sont mises à jour, mais la date de contrôle du lot ne change pas (il faut un contrôle complet).\n\nEnregistrer ?`))return;
+  if(P.length){
+    P.filter(p=>ctl.res[p.id]).forEach(p=>{
+      const r=ctl.res[p.id];
+      n[r==='service'?'ok':r]++;
+      if(r!==p.etat)p.dateEtat=ctl.date;
+      p.etat=r;
+      if(r==='service')p.note='';
+      else{p.note=ctl.notes[p.id]||p.note||'';details.push(`${p.serie} : ${ETATS[r][0]}${p.note?' – '+p.note:''}`)}
+    });
+  }else for(const k in n)n[k]=Number(ctl.count[k])||0;
+  const checks=(CHECK[l.cat]||CHECK.autre).filter((c,i)=>ctl.checks[i]);
+  const who=ctl.controleur.trim();
+  S.controles.push({id:uid('C'),lotId:l.id,partiel,date:ctl.date,controleur:who,n,obs:ctl.obs,details,checks});
+  if(!S.params.controleurs.includes(who))S.params.controleurs.push(who);
+  save();ctl=null;toast('Contrôle enregistré');go('lot',l.id);
+}
+function delCtl(id){
+  if(!confirm('Supprimer ce contrôle de l\'historique ? (les états des pièces ne sont pas modifiés)'))return;
+  S.controles=S.controles.filter(c=>c.id!==id);save();render();
+}
+
+/* =====================================================================
+   PARAMÈTRES
+   ===================================================================== */
+function vParam(){
+  const P=S.params;
+  return `<h2>Paramètres &amp; sauvegarde</h2>
+  <div class="card"><h3 style="margin-top:0">👤 Contrôleurs</h3><p class="muted" style="margin-top:0;font-size:14px">Ces noms apparaissent dans le menu « Contrôleur » lors de chaque contrôle et sont reportés sur les fiches de vie. Le premier de la liste est proposé par défaut.</p>
+   <div style="display:flex;flex-direction:column;gap:6px;max-width:620px">${P.controleurs.map((c,i)=>`<div class="row" style="background:#f6f8fa;border-radius:10px;padding:8px 12px"><span style="font-size:20px">👤</span><b class="sp">${esc(c)}</b>${i===0?'<span class="pill p-pri">par défaut</span>':`<button class="btn sm" onclick="ctrlTop(${i})">⬆ Par défaut</button>`}<button class="btn sm" onclick="ctrlRen(${i})" title="Renommer">✎</button><button class="btn sm danger" onclick="ctrlDel(${i})" title="Retirer de la liste">✕</button></div>`).join('')||'<p class="muted">Aucun contrôleur.</p>'}
+   <div class="row" style="margin-top:6px"><input id="newCtrl" placeholder="Nom Prénom (ex : Marie Durand – prof EPS)" style="flex:1" onkeydown="if(event.key==='Enter')ctrlAdd()"><button class="btn pri" onclick="ctrlAdd()">+ Ajouter</button></div></div></div>
+  <div class="card"><h3 style="margin-top:0">Sauvegarde</h3><p>Les données sont enregistrées automatiquement <b>dans ce navigateur, sur cet ordinateur</b>. Faites régulièrement une sauvegarde fichier (clé USB, réseau, ENT) : c'est elle qui vous protège si le navigateur est nettoyé, et qui permet de passer les données à un collègue.</p>
+   <p>Dernière sauvegarde : <b>${P.derniereSauvegarde?fmt(P.derniereSauvegarde):'jamais'}</b></p>
+   <div class="row"><button class="btn pri" onclick="exportJSON()">💾 Sauvegarder</button><button class="btn" onclick="openBackup()">📂 Ouvrir une sauvegarde</button><button class="btn" onclick="exportCSV()">⬇ Export Excel (CSV)</button></div></div>
+  <div class="card"><h3 style="margin-top:0">Réglages</h3><div class="form">
+   <div><label>Établissement</label><input id="p_etab" value="${esc(P.etab)}"></div>
+   <div><label>Périodicité des contrôles (mois)</label><input id="p_perio" type="number" min="1" value="${P.perio}"></div>
+   <div><label>Alerte contrôle : prévenir X jours avant</label><input id="p_actl" type="number" min="0" value="${P.alerteCtlJours}"></div>
+   <div><label>Fin de vie : prévenir X mois avant (orange)</label><input id="p_afin" type="number" min="0" value="${P.alerteFinMois}"></div>
+   <div><label>Fin de vie : urgent X mois avant (rouge)</label><input id="p_afinr" type="number" min="0" value="${P.alerteFinRougeMois}"></div>
+   </div><button class="btn pri" style="margin-top:12px" onclick="saveParam()">Enregistrer</button></div>
+  <div class="card"><h3 style="margin-top:0">Rappels réglementaires</h3><ul style="margin:0;padding-left:20px;font-size:14px">
+   <li>EPI contre les chutes de hauteur : <b>vérification générale périodique au moins tous les 12 mois</b> (arrêté du 19 mars 1993) + contrôle visuel avant chaque utilisation.</li>
+   <li>Une fiche de vie par EPI ou par lot homogène (même modèle, même date) : identification, dates, contrôles, mise au rebut.</li>
+   <li>Durées indicatives fabricants : textile 10 ans max après fabrication (Petzl, CAMP, Beal) ; métal illimité, rebut selon usure. Les cordes en usage intensif (moulinette) s'usent bien avant 10 ans.</li>
+   <li>Tout EPI ayant subi une chute importante, un choc, ou au doute → retiré immédiatement.</li></ul></div>
+  <div class="card"><h3 style="margin-top:0">Zone sensible</h3><button class="btn danger" onclick="resetAll()">${esc(CONFIG.resetLabel)}</button></div>`;
+}
+function ctrlAdd(){const n=$('#newCtrl').value.trim();if(!n)return;if(S.params.controleurs.includes(n)){toast('Déjà dans la liste');return}S.params.controleurs.push(n);save();toast(n+' ajouté');render();$('#newCtrl').focus()}
+function ctrlDel(i){const n=S.params.controleurs[i];if(!confirm(`Retirer « ${n} » de la liste ? (les contrôles déjà enregistrés gardent son nom)`))return;S.params.controleurs.splice(i,1);save();render()}
+function ctrlTop(i){const n=S.params.controleurs.splice(i,1)[0];S.params.controleurs.unshift(n);S.params.dernierControleur=n;save();render()}
+function ctrlRen(i){
+  const o=S.params.controleurs[i],n=(prompt('Nouveau nom :',o)||'').trim();if(!n||n===o)return;
+  S.params.controleurs[i]=n;if(S.params.dernierControleur===o)S.params.dernierControleur=n;
+  if(confirm(`Remplacer aussi « ${o} » par « ${n} » dans l'historique des contrôles ?`))S.controles.forEach(c=>{if(c.controleur===o)c.controleur=n});
+  save();render();
+}
+function saveParam(){
+  const P=S.params,num=(id,def)=>{const v=Number($(id).value);return isNaN(v)||$(id).value===''?def:Math.max(0,v)};
+  P.etab=$('#p_etab').value.trim();P.perio=num('#p_perio',12)||12;P.alerteCtlJours=num('#p_actl',30);P.alerteFinMois=num('#p_afin',24);P.alerteFinRougeMois=num('#p_afinr',6);
+  save();toast('Réglages enregistrés');render();
+}
+function resetAll(){
+  if(!confirm(CONFIG.resetConfirm+'\n\nCette action est irréversible : faites une sauvegarde avant si besoin.'))return;
+  S=defaults();save();go('dash');
+}
+
+/* =====================================================================
+   SAUVEGARDE / RESTAURATION / EXPORT
+   ===================================================================== */
+/* mémorise le dernier fichier choisi (IndexedDB) pour rouvrir la boîte de dialogue au même endroit */
+function idb(){return new Promise((ok,ko)=>{try{const r=indexedDB.open('epi_escalade_fs',1);r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}catch(e){ko(e)}})}
+async function idbGet(k){try{const d=await idb();return await new Promise(ok=>{const q=d.transaction('h').objectStore('h').get(k);q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)})}catch(e){return null}}
+async function idbSet(k,v){try{const d=await idb();d.transaction('h','readwrite').objectStore('h').put(v,k)}catch(e){}}
+const FILE_TYPES=[{description:'Sauvegarde EPI Escalade',accept:{'application/json':['.json']}}];
+const DIR_KEY=()=>CONFIG.key+'_dir';
+
+async function exportJSON(){
+  const stamp=iso(today()),name=`EPI_escalade_sauvegarde_${stamp}.json`;
+  const json=JSON.stringify({...S,params:{...S.params,derniereSauvegarde:stamp}},null,1);
+  const done=msg=>{S.params.derniereSauvegarde=stamp;save();toast(msg);render()};
+  if(window.showSaveFilePicker){
+    try{
+      const opt={id:'epi-save',suggestedName:name,types:FILE_TYPES},last=await idbGet(DIR_KEY());
+      let h;
+      try{h=await window.showSaveFilePicker(last?{...opt,startIn:last}:opt)}
+      catch(e){if(e.name==='AbortError')return;if(!last)throw e;h=await window.showSaveFilePicker(opt)}
+      const w=await h.createWritable();await w.write(json);await w.close();
+      idbSet(DIR_KEY(),h);done('💾 Sauvegarde enregistrée : '+h.name);return;
+    }catch(e){if(e&&e.name==='AbortError')return;console.warn('Boîte de dialogue indisponible, téléchargement classique',e)}
+  }
+  download(name,json,'application/json');
+  done('💾 « '+name+' » placé dans le dossier Téléchargements');
+}
+function importText(txt,nom){
+  let d;
+  try{d=JSON.parse(txt);if(!Array.isArray(d.lots)||!Array.isArray(d.controles))throw 0}
+  catch(e){alert('Ce fichier n\'est pas une sauvegarde EPI Escalade valide.');return}
+  const last=[...d.controles].sort((a,b)=>String(b.date).localeCompare(a.date))[0];
+  if(!confirm(`Ouvrir la sauvegarde « ${nom||'fichier'} » ?\n\n• ${d.lots.length} lot(s), ${d.lots.reduce((s,l)=>s+(l.pieces||[]).length,0)} pièce(s), ${d.controles.length} contrôle(s)\n• enregistrée le ${d.params&&d.params.derniereSauvegarde?fmt(d.params.derniereSauvegarde):'?'}${last?' · dernier contrôle le '+fmt(last.date):''}\n\n⚠ Elle remplace les données actuellement affichées dans le logiciel.\n(Pensez à 💾 Sauvegarder d'abord si vous avez fait des modifications ici.)`))return;
+  S=migrate(d);ctl=null;save();toast('📂 Sauvegarde ouverte : '+(nom||''));go('dash');
+}
+async function openBackup(){
+  if(!leaveCtlOk())return;
+  if(window.showOpenFilePicker){
+    try{
+      const opt={id:'epi-save',multiple:false,types:FILE_TYPES},last=await idbGet(DIR_KEY());
+      let h;
+      try{[h]=await window.showOpenFilePicker(last?{...opt,startIn:last}:opt)}
+      catch(e){if(e.name==='AbortError')return;if(!last)throw e;[h]=await window.showOpenFilePicker(opt)}
+      const f=await h.getFile();importText(await f.text(),f.name);return;
+    }catch(e){if(e&&e.name==='AbortError')return;console.warn(e)}
+  }
+  const i=document.createElement('input');i.type='file';i.accept='.json,application/json';
+  i.onchange=()=>{const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>importText(r.result,f.name);r.readAsText(f)};
+  i.click();
+}
+function exportCSV(){
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const rows=[['Lot','Type','Couleur','Fabricant','Modèle','N° série','État','Remarque','Fabrication','Rebut théorique','Dernier contrôle','Prochain contrôle']];
+  S.lots.forEach(l=>{const lc=lastCtl(l),nc=nextCtl(l);
+    (l.pieces.length?l.pieces:[{serie:'(lot)',etat:'service'}]).forEach(p=>{const f=finVie(l,p);
+      rows.push([l.numero,l.type,l.couleur,l.fabricant,l.modele,p.serie,ETATS[p.etat][0],p.note,p.fab||l.fab||'',f?fmt(f):l.duree?'?':'illimitée',lc?fmt(lc.date):'',l.rebut?'':nc?fmt(nc):'à faire'])})});
+  download(`EPI_escalade_${iso(today())}.csv`,'﻿'+rows.map(r=>r.map(q).join(';')).join('\r\n'),'text/csv');
+}
+
+/* =====================================================================
+   IMPRESSION
+   ===================================================================== */
+function ficheHTML(l){
+  const C=S.controles.filter(c=>c.lotId===l.id).sort((a,b)=>a.date.localeCompare(b.date)),f=lotFin(l);
+  const refs=[];for(let i=0;i<l.pieces.length;i+=3)refs.push([0,1,2].map(j=>l.pieces[i+j]));
+  return `<h1>FICHE DE VIE – EPI Escalade</h1><table><tr><th>PROPRIÉTAIRE</th><td>${esc(S.params.etab)}</td><th>GESTIONNAIRE</th><td>Professeurs d'EPS</td></tr></table><br>
+  <table><tr><th colspan="4">MATÉRIEL – Lot n°${esc(l.numero)} – Nb de pièces : ${actives(l).length} (déclaré : ${esc(l.nb)})</th><th colspan="3">DURÉE DE VIE</th></tr>
+  <tr><th>Type</th><th>Fabricant</th><th>Modèle</th><th>Marquage CE</th><th>Fabrication / 1ère utilisation</th><th>Rebut théorique</th><th>Mise au rebut</th></tr>
+  <tr><td>${esc(l.type)}</td><td>${esc(l.fabricant)}</td><td>${esc(l.modele)}</td><td>${esc(l.ce)}</td><td>${fmtM(l.fab)} / ${fmtM(l.firstUse)}</td><td>${f===null?'Illimité':f===undefined?'?':fmt(f)}</td><td>${l.rebut?fmt(l.rebut):''}</td></tr>
+  <tr><th>Signes distinctifs</th><td>${esc(l.couleur)}</td><th>Emplacement marquage</th><td>${esc(l.emplacement)}</td><th>Notice</th><td colspan="2">${esc(l.notice)}</td></tr></table><br>
+  <table><tr><th colspan="6">RÉFÉRENCES (${l.pieces.length})</th></tr>${refs.map(r=>`<tr>${r.map(p=>p?`<td class="mono">${esc(p.serie)}</td><td>${p.etat==='service'?'':ETATS[p.etat][0]}</td>`:'<td></td><td></td>').join('')}</tr>`).join('')}</table><br>
+  <table><tr><th colspan="4">CONTRÔLES</th></tr><tr><th style="width:80px">Date</th><th>Observations et résultats : rebut, maintenance, réparation</th><th style="width:110px">Contrôleur</th><th style="width:90px">Signature</th></tr>
+  ${C.map(c=>`<tr><td>${fmt(c.date)}${c.partiel?'<br>(partiel)':''}</td><td>${c.n.ok} OK, ${c.n.surveiller} à surveiller, ${c.n.rebut} rebut, ${c.n.manquant} manquant. ${esc(c.obs)}${c.details.length?'<br>'+c.details.map(esc).join('<br>'):''}</td><td>${esc(c.controleur)}</td><td></td></tr>`).join('')}
+  ${'<tr><td style="height:26px"></td><td></td><td></td><td></td></tr>'.repeat(Math.max(3,8-C.length))}</table>`;
+}
+function printHTML(h){$('#print').innerHTML=h;window.print()}
+function printLot(id){printHTML(ficheHTML(lotById(id)))}
+function printAll(){printHTML(S.lots.map(l=>`<div class="pb">${ficheHTML(l)}</div>`).join(''))}
+function printBilan(){
+  const t=today(),L=S.lots.filter(l=>!l.rebut),P=S.params,all=allIssues();
+  const cnt=k=>L.reduce((s,l)=>s+cntEtat(l,k),0);
+  const aJour=L.filter(l=>{const n=nextCtl(l);return n&&n>=t}).length;
+  const pb=L.flatMap(l=>l.pieces.filter(p=>p.etat!=='service').map(p=>({l,p})));
+  const ren=L.map(l=>({l,f:lotFin(l)})).filter(o=>o.f).sort((a,b)=>a.f-b.f);
+  const infos=all.filter(i=>i.kind==='info');
+  const rows=L.map(l=>{const lc=lastCtl(l),nc=nextCtl(l),f=lotFin(l),c=k=>cntEtat(l,k);
+    return `<tr><td><b>${esc(l.numero)}</b></td><td>${esc(l.type)} – ${esc(l.couleur)}<br>${esc(l.fabricant)} ${esc(l.modele)}</td><td>${esc(l.nb)}</td><td>${c('service')}</td><td>${c('surveiller')||''}</td><td>${c('manquant')||''}</td><td>${c('rebut')||''}</td><td>${lc?fmt(lc.date):'jamais'}</td><td>${nc?fmt(nc):'À FAIRE'}</td><td>${f===null?'illimitée':f===undefined?'?':`<b style="color:#c00">${fmt(f)}</b>`}</td><td>${issues(l).filter(i=>i.kind!=='info').map(i=>(i.lvl==='bad'?'⚠ ':'')+esc(i.txt)).join('<br>')||'RAS'}</td></tr>`}).join('');
+  printHTML(`<h1>BILAN DU MATÉRIEL EPI ESCALADE – ${fmt(t)}</h1>
+  <div>${esc(P.etab)} · Gestionnaire : professeurs d'EPS · Périodicité des contrôles : ${P.perio} mois</div>
+  <div class="kp"><div><b>${L.length}</b>lots actifs</div><div><b>${L.reduce((s,l)=>s+actives(l).length,0)}</b>pièces en service</div><div><b>${aJour}/${L.length}</b>lots contrôlés à jour</div><div><b>${cnt('surveiller')}</b>à surveiller</div><div><b>${cnt('manquant')}</b>manquantes</div><div><b>${cnt('rebut')}</b>mises au rebut</div></div>
+  <h2>1. État par lot</h2><table><tr><th>Lot</th><th>Matériel</th><th>Décl.</th><th>OK</th><th>Surv.</th><th>Manq.</th><th>Rebut</th><th>Dernier contrôle</th><th>Prochain</th><th>Rebut théorique</th><th>Points d'attention</th></tr>${rows}</table>
+  <h2>2. Pièces à surveiller, manquantes ou au rebut (${pb.length})</h2>${pb.length?`<table><tr><th>N° de série</th><th>Lot</th><th>État</th><th>Depuis</th><th>Motif</th></tr>${pb.map(({l,p})=>`<tr><td>${esc(p.serie)}</td><td>${esc(l.numero)} – ${esc(l.type)} ${esc(l.couleur)}</td><td>${ETATS[p.etat][0]}</td><td>${p.dateEtat?fmt(p.dateEtat):''}</td><td>${esc(p.note)}</td></tr>`).join('')}</table>`:'<p>Aucune.</p>'}
+  <h2>3. Renouvellements à prévoir</h2>${ren.length?`<table><tr><th>Lot</th><th>Matériel</th><th>Quantité</th><th>Rebut théorique</th><th>Échéance</th></tr>${ren.map(o=>`<tr><td>${esc(o.l.numero)}</td><td>${esc(o.l.type)} ${esc(o.l.couleur)} (${esc(o.l.fabricant)} ${esc(o.l.modele)})</td><td>${actives(o.l).length}</td><td><b style="color:#c00">${fmt(o.f)}</b></td><td>${rel(days(t,o.f))}</td></tr>`).join('')}</table>`:'<p>Aucun.</p>'}
+  ${infos.length?`<h2>4. Fiches à compléter</h2><ul>${infos.map(i=>`<li>Lot ${esc(i.l.numero)} : ${esc(i.txt)}</li>`).join('')}</ul>`:''}
+  <p style="margin-top:20px">Établi le ${fmt(t)} par : ............................................ Signature :</p>`);
+}
+
+/* =====================================================================
+   FENÊTRES : modale, alertes, ajout rapide
+   ===================================================================== */
+function modal(h){closeModal();const m=document.createElement('div');m.className='mask';m.id='mask';m.innerHTML=`<div class="modal">${h}</div>`;m.onclick=e=>{if(e.target===m)closeModal()};document.body.appendChild(m)}
+function closeModal(){const m=$('#mask');if(m)m.remove()}
+function popupAlertes(){
+  const P=S.params,t=iso(today());
+  if(!S.lots.length||P.popupMasqueLe===t)return;
+  const all=allIssues().filter(i=>i.kind!=='info'),old=saveOverdue();
+  if(!all.length&&!old)return;
+  modal(`<h2>⚠ Alertes EPI</h2>${all.map(i=>`<div class="alert-item"><span class="pill p-${i.lvl}">${i.lvl==='bad'?'Urgent':'Bientôt'}</span><span class="sp"><b>${esc(lotName(i.l))}</b><br><span style="font-size:14px">${esc(i.txt)}</span></span></div>`).join('')}
+  ${old?`<div class="alert-item"><span class="pill p-pri">Sauvegarde</span><span class="sp">${P.derniereSauvegarde?'Dernière sauvegarde il y a plus de 30 jours':'Aucune sauvegarde fichier'} – pensez à sauvegarder.</span><button class="btn sm" onclick="closeModal();exportJSON()">💾 Sauvegarder</button></div>`:''}
+  <div class="row" style="margin-top:14px"><button class="btn" onclick="S.params.popupMasqueLe='${t}';save();closeModal()">Ne plus afficher aujourd'hui</button><span class="sp"></span><button class="btn pri" onclick="closeModal()">J'ai compris</button></div>`);
+}
+function quickAdd(pref){
+  if(view==='ctl'){alert('Terminez d\'abord le contrôle en cours.');return}
+  const L=S.lots.filter(l=>!l.rebut);
+  if(!L.length){newLot();return}
+  const def=L.some(l=>l.id===cur)?cur:L.some(l=>l.id===S.lastAddLot)?S.lastAddLot:L[0].id;
+  modal(`<h2>+ Ajout rapide de matériel</h2>
+  <label>Lot de destination</label><select id="qaL">${L.map(l=>`<option value="${l.id}" ${l.id===def?'selected':''}>Lot ${esc(l.numero)} – ${esc(l.type)} ${esc(l.couleur)}</option>`).join('')}</select>
+  <div class="form" style="margin-top:10px"><div><label>N° d'identification</label><input id="qaS" placeholder="Tapez puis Entrée" autocomplete="off"></div><div><label>Date de fabrication (si connue)</label><input id="qaF" type="month"></div></div>
+  <label style="margin-top:8px;font-size:14px;color:var(--ink);display:flex;gap:6px;align-items:center"><input id="qaN" type="checkbox" checked style="width:auto"> Augmenter le nombre de pièces déclarées du lot</label>
+  <div class="muted small" style="margin-top:6px">Saisie en série : chaque <b>Entrée</b> ajoute la pièce et vide le champ pour la suivante. Pour un nouveau type de matériel, créez d'abord un lot.</div>
+  <div class="added" id="qaList" hidden></div>
+  <div class="row" style="margin-top:12px"><button class="btn" onclick="closeModal();newLot()">Créer un nouveau lot</button><span class="sp"></span><button class="btn" onclick="closeModal();render()">Terminer</button><button class="btn pri" id="qaOk">Ajouter</button></div>`);
+  const inp=$('#qaS'),added=[];
+  if(pref)inp.value=pref;inp.focus();
+  const add=()=>{
+    const v=inp.value.trim();if(!v)return;
+    const l=lotById($('#qaL').value);
+    const ex=S.lots.find(x=>x.pieces.some(p=>p.serie.toLowerCase()===v.toLowerCase()));
+    if(ex&&!confirm(`« ${v} » existe déjà dans le lot ${ex.numero}. L'ajouter quand même ?`)){inp.select();return}
+    l.pieces.push({id:uid(l.id+'-'),serie:v,etat:'service',fab:$('#qaF').value});
+    if($('#qaN').checked)l.nb=Number(l.nb||0)+1;
+    S.lastAddLot=l.id;save();
+    added.unshift(`✓ ${v} → lot ${l.numero}`);
+    const box=$('#qaList');box.hidden=false;box.innerHTML=added.map(esc).join('<br>');
+    inp.value='';inp.focus();
+  };
+  inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add()}};
+  $('#qaOk').onclick=add;
+}
+
+/* =====================================================================
+   DÉMARRAGE
+   ===================================================================== */
+let qT;
+$('#q').addEventListener('input',()=>{clearTimeout(qT);qT=setTimeout(()=>{
+  if(view==='ctl')return;
+  if($('#q').value.trim()){view='search';cur=null;render()}else go('dash');
+},120)});
+$('#q').addEventListener('keydown',e=>{if(e.key==='Escape'){$('#q').value='';go('dash')}});
+$('#q').addEventListener('focus',()=>{if(view==='ctl')$('#q').blur()});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&$('#mask')){closeModal();return}
+  if(e.key==='/'&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)&&view!=='ctl'){e.preventDefault();$('#q').focus()}
+});
+$('#nav').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.v)navTo(b.dataset.v)};
+window.addEventListener('resize',setTopH);
+window.addEventListener('beforeunload',e=>{if(view==='ctl'){e.preventDefault();e.returnValue=''}});
+render();popupAlertes();
+</script>
+</body>
+</html>
